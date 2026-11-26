@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Hoja de contacto para revisar animaciones: hoja.html?k=corredizo&d=0.5&c=4&w=900 -->
+<html><body style="margin:0;background:#222">
+<canvas id="out"></canvas>
+<iframe id="f" style="position:absolute;left:-5000px;top:0;border:0"></iframe>
+<script>
+const q=new URLSearchParams(location.search),K=q.get('k')||'palomar',D=+(q.get('d')||0.5),C=+(q.get('c')||4),W=+(q.get('w')||900);
+const f=document.getElementById('f');f.style.width=W+'px';f.style.height='1600px';
+f.src=(q.get('f')||'../nudos.html')+'#'+K;
+const raf=w=>new Promise(r=>setTimeout(r,60));
+f.onload=async()=>{const w=f.contentWindow;await new Promise(r=>setTimeout(r,+(q.get('espera')||500)));
+  const N=w.__nudos,st=N.st,n=N.KNOTS[st.k].steps.length-1,cv=w.document.getElementById('cv');
+  const ts=[];if(q.get('t'))ts.push(...q.get('t').split(',').map(Number));else for(let t=0;t<=n+1e-6;t+=D)ts.push(+t.toFixed(3));
+  const cw=cv.width,ch=cv.height,R=Math.ceil(ts.length/C),o=document.getElementById('out');o.width=cw*C;o.height=(ch+22)*R;
+  const x=o.getContext('2d');x.fillStyle='#222';x.fillRect(0,0,o.width,o.height);x.font='16px sans-serif';
+  try{for(const [i,t] of ts.entries()){st.tau=t;st.mode='none';w.__nudos.draw();
+    const cx=(i%C)*cw,cy=Math.floor(i/C)*(ch+22);x.drawImage(cv,cx,cy+22,cw,ch);x.fillStyle='#fff';x.fillText('tau '+t,cx+6,cy+16);}}
+  catch(err){document.title='ERR '+(err&&err.stack||err);x.fillStyle='#f55';x.fillText(String(err&&err.stack||err),10,40);}
+  const pre=document.createElement('pre');pre.id='png';pre.textContent=o.toDataURL('image/png');document.body.appendChild(pre);if(!document.title.startsWith('ERR'))document.title='listo '+ts.length+' '+cw+'x'+ch;};
+</script></body></html>

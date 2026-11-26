@@ -103,7 +103,7 @@ ol.steps button[aria-current=step] b{color:var(--tag)}
 </main>
 <script>
 {
-const VW=400,VH=300,LW=5.2,DUR=2.4,HOLD=1.1,KS=10;
+const VW=400,VH=300,LW=4,DUR=2.4,HOLD=1.1,KS=10;
 const lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t<.5?4*t*t*t:1-((-2*t+2)**3)/2;
 const smooth=u=>u*u*(3-2*u),clamp=u=>Math.max(0,Math.min(1,u));
@@ -171,62 +171,6 @@ function morph(A,B){return e=>({P:A.P.map((p,i)=>({x:lerp(p.x,B.P[i].x,e),y:lerp
 function stagedPts(L,Tt,stage,e){return L.map((p,i)=>{const u=ease(clamp((e-(stage[i]||0)*0.45)/0.55)),q=Tt[i];return[lerp(p[0],q[0],u),lerp(p[1],q[1],u),lerp(p[2]||0,q[2]||0,u),p[3]];});}
 function cutStep(G,keep){const c=cum(G.P),len=c[c.length-1]-c[G.X]-keep;return e=>({...G,cutLen:len,cutE:e});}
 
-/* ---------- Palomar ---------- */
-const E=[250,118];
-const pal=(()=>{
-  const st=[[-80,115],[30,115]],tl=[[70,121]],F={P:[145,118],S:80,d:3,len:75+3*Math.PI};
-  const C=[[80,118],[145,118,0,'e1'],[250,118],[285,118,0,'e2'],...at(E,TRE).slice(2),[262,76,0,'e3'],[244,82],[226,112],[222,160],[228,205,0,'e4']];
-  const Ct=C.map((p,i)=>i<2?[E[0]-12+i*6,118,0,p[3]]:scaleAbout(E,.3)(p));
-  const B=doubled(densef(Ct),{st,tl,d:2.6,dTip:9,tipLen:22}),i3=C.findIndex(p=>p[3]==='e3'),stg=C.map((p,i)=>i>=i3?0:1);
-  return[
-    {type:'start',geom:()=>fold(F,0),cap:'Así empieza. Verde es el hilo que va a la caña y naranja es la punta.'},
-    {type:'route',geom:e=>fold(F,Math.PI*e),cap:'Dobla la punta del hilo unos 15 cm, para que quede el hilo doble.'},
-    {type:'route',geom:routeDbl(C,{st,tl,d:3},'e1','e2'),cap:'Pasa el hilo doble por el ojo del anzuelo.'},
-    {type:'route',geom:routeDbl(C,{st,tl,d:3},'e2','e3'),cap:'Con el hilo doble haz un nudo simple flojo, con el anzuelo colgando debajo.'},
-    {type:'route',geom:routeDbl(C,{st,tl,d:3},'e3','e4',e=>({dTip:lerp(3,30,e),tipLen:70})),cap:'Pasa el anzuelo completo por el lazo que sobra en la punta.'},
-    {type:'morph',raw:true,dur:1.6,geom:e=>{const u0=ease(clamp(e/0.55)),u1=ease(clamp((e-0.45)/0.55));return doubled(densef(stagedPts(C,Ct,stg,e)),{st,tl,d:lerp(3,2.6,u1),dTip:lerp(30,9,u0),tipLen:lerp(70,22,u0)});},props:[arrow('a',112,104,Math.PI),arrow('b',124,134,Math.PI),arrow('c',228,246,Math.PI/2)],cap:'Moja con saliva y jala el hilo largo y la puntica a la vez. Primero el lazo sube por el anzuelo hasta el ojo; después el nudo se cierra encima.'},
-    {type:'cut',geom:cutStep(B,4),cap:'Corta dejando 3 a 5 milímetros de punta (no centímetros).'}
-  ];})();
-
-/* ---------- Cirujano ---------- */
-const A0=[160,150];
-const cir=(()=>{
-  const st=[[-80,147],[100,147]],tl=[[135,153]],F={P:[195,150],S:160,d:3,len:60+3*Math.PI};
-  const T0=at(A0,TRE);T0[1][3]='e1';T0[T0.length-1][3]='e2';
-  const C=[...T0,[174,130],[178,152,1],[186,176],[212,188],[238,174],[234,142,-1],[226,124],[194,112,1],[178,100],[166,90,0,'e3']];
-  const Ct=C.map(scaleAbout([200,135],.3));
-  const B=doubled(densef(Ct),{st,tl,d:2.4,dTip:14,tipLen:18});
-  const pen={id:'pen',type:'pencap',x:190,y:121,r:7};
-  return[
-    {type:'start',geom:()=>fold(F,0),cap:'Así empieza: la punta del fluoro, del lado del bajo donde va el lazo.'},
-    {type:'route',geom:e=>fold(F,Math.PI*e),cap:'Dobla la punta 5–6 cm. Así el lazo te sale de 1–2 cm.'},
-    {type:'route',geom:routeDbl(C,{st,tl,d:3},'e1','e2'),cap:'Con el hilo doble, haz un nudo simple: el lazo da la vuelta y entra por el ojo que se formó.'},
-    {type:'route',geom:routeDbl(C,{st,tl,d:3},'e2','e3'),cap:'Pasa el lazo otra vez por el mismo ojo (doble). Si se corre, pásalo una tercera vez (triple).'},
-    {type:'morph',raw:true,dur:1.5,geom:e=>{const u=ease(e);return doubled(densef(stagedPts(C,Ct,[],e)),{st,tl,d:lerp(3,2.4,u),dTip:lerp(3,14,u),tipLen:lerp(40,18,u)});},props:[pen,arrow('a',92,138,Math.PI),arrow('b',112,166,Math.PI),arrow('c',178,110,-2.44)],cap:'Moja, mete un lapicero en el lazo (el círculo azul) y jala fuerte el hilo largo y la puntica a la vez.'},
-    {type:'cut',geom:cutStep(B,4),props:[pen],cap:'Corta dejando 3–5 mm. Listo el lazo para engancharlo en el destorcedor.'}
-  ];})();
-
-/* ---------- Clinch ---------- */
-const cli=(()=>{
-  const hx=helix(270,200,5,150,9);hx[hx.length-1][3]='e2';
-  const full=[[-80,150],[150,150],[282,150,0,'e0'],[300,150,0,'T'],[306,154],[308,164],[296,171],[280,166,0,'e1'],...hx,
-    [192,170],[200,184],[235,190],[268,186],[284,170,1],[288,159],[290,150,-1],[292,138,0,'e3'],
-    [284,124],[264,120],[248,130],[246,141,1],[246,150,1],[246,159,1],[244,172],[242,190,-1,'X'],[238,202],[230,214,0,'e4']];
-  const tf=scaleAbout([300,150],.33,.6),n=full.length;
-  const tight=full.map((p,i)=>i<4||i>=n-2?p:tf(p));
-  const PA=densef(full),PB=densef(tight),T=mark(PA,'T'),X=mark(PA,'X');
-  const B={P:PB,T,X},stg=full.map((p,i)=>i>=4&&i<=28?1:0);
-  const r=(a,b)=>routeSingle(full,a,b);
-  return[
-    {type:'start',geom:()=>r('e0','e0')(0),cap:'Así empieza: el hilo de la caña llega a la argollita chiquita del destorcedor.'},
-    {type:'route',geom:r('e0','e1'),cap:'Pasa la punta por la argollita chiquita y deja unos 15 cm.'},
-    {type:'route',geom:r('e1','e2'),cap:'Da vueltas con la punta alrededor del hilo largo: 5–6 con nylon, 4 con fluoro 0,40.'},
-    {type:'route',geom:r('e2','e3'),cap:'Devuélvete y mete la punta por la argollita que quedó junto al ojo.'},
-    {type:'route',geom:r('e3','e4'),cap:'Luego pásala por la argolla grande que se acaba de formar.'},
-    {type:'morph',raw:true,dur:1.6,geom:e=>({P:densef(stagedPts(full,tight,stg,e)),T,X}),props:[arrow('a',172,136,Math.PI),arrow('b',352,172,0)],cap:'Moja y aprieta despacio jalando el hilo largo. Primero se cierra la argolla grande; después las vueltas se juntan contra el ojo.'},
-    {type:'cut',geom:cutStep(B,5),cap:'Corta dejando 3–5 mm.'}
-  ];})();
-
 /* ---------- Serpiente (dos cordones) ---------- */
 const sna=(()=>{
   const CK={1:[185,160],2:[320,140]},SC=.38,DX=135;
@@ -265,6 +209,53 @@ const sna=(()=>{
     {type:'static',geom:g(9),cap:'Repite alternando el cordón que empieza hasta el largo que quieras. La guía lo remata con un nudo diamante.'}
   ];})();
 
+/* ---------- Corredizo de pulsera ----------
+   Las dos puntas de la pulsera (naranja) van verticales, una al lado de la otra.
+   El cordón verde son dos mitades que salen del centro, por detrás de la pulsera:
+   A (empieza a la derecha) siempre pasa por encima; B por debajo y sale por el bucle de A.
+   Cada medio nudo se arma en su banda (u: hacia el lado donde empieza A, v: hacia abajo)
+   y el siguiente es su espejo, una banda más abajo. */
+const cor=(()=>{
+  const CX=200,Y0=50,SX=.85,SY=1.3,H=28*SY,N=5;
+  const fr=(k,pts)=>pts.map(p=>[CX+(k%2?-1:1)*p[0]*SX,Y0+k*H+p[1]*SY,p[2]||0,p[3]]);
+  const AK=[[72,5],[75,13],[66,19],[42,16],[14,14,1],[0,14,1],[-14,14,1],[-34,16],[-52,23]];
+  const BK=[[-95,-4],[-91,9],[-80,19],[-58,26,1],[-40,27.5],[-24,27.5],[-12,27.5,-1],[0,27.5,-1],[12,27.5,-1],[26,26],[38,21],[46,16,-1],[54,9],[64,5],[75,7,1]];
+  const A=fr(0,[[0,0,-1],[12,0,-1],[26,0],[44,0],[62,0,0,'a0']]),B=fr(0,[[0,0,-1],[-12,0,-1],[-26,0],[-44,0],[-62,0,0,'b0'],[-82,1],[-92,10]]);
+  for(let k=0;k<N;k++){const last=k===N-1;
+    A.push(...fr(k,AK),...fr(k,last?[[-62,28,0,'X'],[-76,33],[-92,35,0,'a5']]:[[-62,28,0,'a'+(k+1)]]));
+    B.push(...fr(k,k?BK:BK.slice(2)),...fr(k,last?[[88,10,0,'X'],[100,14],[114,16,0,'b5']]:[[88,10,0,'b'+(k+1)]]));}
+  /* Apretado: el nudo se cierra hacia el centro (más en x que en y) y las colas se corren sin encogerse. */
+  const Yc=Y0+(N*H-18*SY)/2,fx=u=>Math.sign(u)*(Math.min(Math.abs(u),7)+Math.max(0,Math.abs(u)-7)*.32);
+  const tf=p=>[CX+fx(p[0]-CX),Yc+(p[1]-Yc)*.42,p[2],p[3]];
+  const tightOf=arr=>{const iX=arr.findIndex(p=>p[3]==='X'),q=tf(arr[iX]),dx=q[0]-arr[iX][0],dy=q[1]-arr[iX][1];
+    return arr.map((p,i)=>i<=iX?tf(p):[p[0]+dx,p[1]+dy,p[2],p[3]]);};
+  const stageOf=arr=>{const iX=arr.findIndex(p=>p[3]==='X');return arr.map((p,i)=>clamp((arr[Math.min(i,iX)][1]-Y0)/((N-1)*H+20*SY)));};
+  const G={A:[A,tightOf(A),stageOf(A)],B:[B,tightOf(B),stageOf(B)]};
+  const R1=densef([[195,-10],[195,120],[195,252]]),R2=densef([[205,310],[205,160],[205,32]]);
+  const S=[{A:'a0',B:'b0',t:0}];const nx=o=>S.push({...S[S.length-1],...o});
+  nx({A:'a1'});nx({B:'b1'});nx({A:'a2'});nx({B:'b2'});
+  for(let k=3;k<=N;k++)nx({A:'a'+k,B:'b'+k});
+  nx({t:1});nx({});
+  const build=(s0,s1,e,cut)=>{const both=s0.A!==s1.A&&s0.B!==s1.B;
+    const gs=['A','B'].map(nm=>{const [L,Tt,stg]=G[nm],D=densef(stagedPts(L,Tt,stg,lerp(s0.t,s1.t,e))),c=cum(D);
+      const ee=both?clamp(nm==='A'?e*2:e*2-1):e,Q=truncate(D,c,lerp(c[mark(D,s0[nm])],c[mark(D,s1[nm])],ee));
+      const g={P:Q,T:1e9,work:s0[nm]!==s1[nm]&&ee>0&&ee<1?Q.length-1:null};
+      if(cut!=null){const cc=cum(Q);g.cutLen=cc[cc.length-1]-cc[mark(Q,'X')]-4;g.cutE=cut;}return g;});
+    return{strands:[{P:R1,T:0},{P:R2,T:0},...gs]};};
+  const g=k=>e=>build(S[k-1],S[k],e),F=S[S.length-1],ta=G.A[1][A.length-1],tb=G.B[1][B.length-1];
+  return[
+    {type:'start',geom:()=>build(S[0],S[0],1),cap:'Así empieza: las dos puntas de la pulsera, una al lado de la otra y en sentido contrario. El cordón verde, aparte, pasa por debajo de las dos.'},
+    {type:'route',geom:g(1),cap:'Primer medio nudo, desde la derecha: pasa la punta derecha por encima de la pulsera hacia la izquierda. Queda un bucle a la derecha.'},
+    {type:'route',geom:g(2),cap:'La punta izquierda pasa por encima de la otra, por debajo de la pulsera y sale por el bucle de la derecha, de atrás hacia adelante.'},
+    {type:'route',geom:g(3),cap:'Segundo medio nudo, ahora desde la izquierda: la punta que ya iba por encima pasa otra vez por encima de la pulsera, hacia la derecha.'},
+    {type:'route',geom:g(4),cap:'La otra punta pasa por encima de ella, por debajo de la pulsera y sale por el bucle de la izquierda, de atrás hacia adelante.'},
+    {type:'route',geom:g(5),cap:'Tercer medio nudo, otra vez desde la derecha: primero la punta de encima, después la de abajo por el bucle.'},
+    {type:'route',geom:g(6),cap:'Cuarto medio nudo, desde la izquierda.'},
+    {type:'route',geom:g(7),cap:'Quinto y último, desde la derecha. Son 5, alternando el lado en que empiezas.'},
+    {type:'morph',raw:true,dur:1.6,geom:g(8),props:[arrow('a',ta[0]-6,ta[1],Math.PI),arrow('b',tb[0]+6,tb[1],0)],cap:'Aprieta parejo jalando las dos puntas verdes. Se van cerrando de arriba hacia abajo, pegados a la pulsera.'},
+    {type:'cut',geom:e=>build(F,F,1,e),props:[],cap:'Corta las puntas verdes dejando 2–3 mm y quémalas con un encendedor para que no se suelten. Listo: el nudo corre sobre las dos puntas para agrandar o achicar la pulsera.'}
+  ];})();
+
 /* ---------- Nudos en 3D (cuadros PNG de Knots3D.com) ----------
    Cada paso es un rango de cuadros f:[desde, hasta]; seq 'g' usa el giro de 360°.
    El encuadre se da como centro x y franja vertical [y0, y1] dentro del cuadro de 400×400. */
@@ -284,7 +275,7 @@ const cir3=[
   I(10,14,'Da la vuelta con el lazo y mételo por el ojo. Es un nudo simple, pero con el hilo doble.'),
   I(14,18,'Pásalo otra vez por el mismo ojo (doble). Si se corre, pásalo una tercera vez (triple).'),
   I(18,21,'Saca el lazo por arriba y déjalo del tamaño que quieras, de 1 a 2 cm.'),
-  GIRO('Así queda, todavía flojo. Moja, mete un lapicero en el lazo y jala fuerte el hilo largo y la puntica a la vez. En "Dibujo" ves cómo se aprieta y se corta.')];
+  GIRO('Así queda, todavía flojo. Moja, mete un lapicero en el lazo y jala fuerte el hilo largo y la puntica a la vez. Corta dejando 3–5 mm.')];
 const uni3=[
   {type:'start',f:[6,6],cap:'Así empieza: el hilo llega al ojo del anzuelo.'},
   I(6,21,'Pasa la punta por el ojo y súbela unos 15 cm, pegada al hilo largo.'),
@@ -297,7 +288,34 @@ const cli3=[
   I(11,24,'Da vueltas con la punta alrededor del hilo largo: 5–6 con nylon, 4 con fluoro 0,40.'),
   I(24,32,'Devuélvete y mete la punta por la argollita que quedó junto al ojo.'),
   I(32,37,'Luego pásala por la argolla grande que se acaba de formar.'),
-  GIRO('Así queda, todavía flojo. Moja y aprieta despacio jalando el hilo largo; después corta dejando 3–5 mm. En "Dibujo" ves cómo se aprieta.')];
+  GIRO('Así queda, todavía flojo. Moja y aprieta despacio jalando el hilo largo; después corta dejando 3–5 mm.')];
+const pes3=[
+  {type:'start',f:[8,8],cap:'Así empieza: las dos puntas que vas a unir, una contra la otra.'},
+  I(8,12,'Ponlas una al lado de la otra, en sentido contrario, que se traslapen un buen pedazo.'),
+  I(12,18,'Con la punta gris da una vuelta alrededor del hilo verde.'),
+  I(18,24,'Pásala por dentro de esa vuelta: queda un nudo simple que abraza el hilo verde.'),
+  I(24,31,'Ahora lo mismo con la punta verde: da una vuelta alrededor del hilo gris…'),
+  I(31,35,'…y pásala por dentro de la vuelta. Quedan dos nudos simples, cada uno abrazando el otro hilo.'),
+  GIRO('Así quedan, todavía separados. Moja y jala los dos hilos largos: los nudos se corren hasta juntarse. Corta las puntas dejando 3–5 mm.')];
+const pesd3=[
+  {type:'start',f:[9,9],cap:'Así empieza: las dos puntas una al lado de la otra, en sentido contrario, traslapadas un buen pedazo.'},
+  I(9,16,'Con cada punta da dos vueltas alrededor del otro hilo, devolviéndote hacia su propio hilo largo: la roja arriba y la amarilla abajo.'),
+  I(16,21,'Mete la punta roja por dentro de sus dos vueltas.'),
+  I(21,25,'Haz lo mismo con la amarilla: métela por dentro de sus dos vueltas.'),
+  GIRO('Así quedan, todavía separados. Moja y jala los dos hilos largos: los nudos se corren hasta juntarse. Corta las puntas dejando 3–5 mm.')];
+const pest3=[
+  {type:'start',f:[8,8],cap:'Así empieza: las dos puntas una al lado de la otra, en sentido contrario, traslapadas un buen pedazo.'},
+  I(8,16,'Con cada punta empieza a dar vueltas alrededor del otro hilo, devolviéndote hacia su propio hilo largo.'),
+  I(16,24,'Completa tres vueltas con cada punta.'),
+  I(24,28,'Mete cada punta por dentro de sus tres vueltas.'),
+  I(28,35,'Moja y jala los dos hilos largos: los dos nudos se corren hasta juntarse.',{dur:1.4}),
+  GIRO('Así queda el pescador triple. Corta las puntas dejando 3–5 mm.')];
+const car3=[
+  {type:'start',f:[8,8],cap:'Así empieza: abre el asa del carrete y lleva el hilo hasta el tambor.'},
+  I(8,14,'Dale la vuelta al tambor con la punta y súbela al lado del hilo largo.'),
+  I(14,24,'Con la punta haz un nudo simple alrededor del hilo largo.'),
+  I(24,39,'Haz otro nudo simple solo en la puntica, más arriba: es el tope que no deja que el primero se suelte.'),
+  GIRO('Así queda. Jala el hilo largo: el primer nudo corre hasta apretarse contra el tambor y el tope lo frena. Corta la punta dejando 2–3 mm y cierra el asa.')];
 const dia3=[
   {type:'start',f:[1,1],cap:'Así empieza: el cordón doblado por la mitad (la marca blanca). Con la mitad roja forma un lazo cruzado, como un pretzel, y deja la amarilla por encima.'},
   I(1,8,'Baja la punta amarilla en diagonal por el pretzel rojo, cruzando una vez por encima y otra por debajo.'),
@@ -315,17 +333,29 @@ const L3=[['#2fd3f2','El hilo (en 3D va todo de un color)']];
 /* tab: nudos con el mismo tab son versiones del mismo (botón 3D / Dibujo). La primera es la que abre. */
 const KNOTS=[
  {id:'palomar',tab:'palomar',grp:'Pesca',ver:'3D',name:'Palomar',img:{dir:'nudo-palomar',n:34},view:V3(196,30,400),steps:pal3,legend:L3,use:PAL_USE[0],video:PAL_USE[1]},
- {id:'palomar-dibujo',tab:'palomar',ver:'Dibujo',name:'Palomar',hw:'hook',legend:[['--lime','Hilo largo (va a la caña)'],['--tag','Hilo doble y punta: con lo que haces el nudo']],view:[40,45,330,225],steps:pal,use:PAL_USE[0],video:PAL_USE[1]},
  {id:'cirujano',tab:'cirujano',grp:'Pesca',ver:'3D',name:'Lazo de cirujano',img:{dir:'nudo-de-doble-lazo',n:21},view:V3(196,32,330),steps:cir3,legend:L3,use:CIR_USE[0],video:CIR_USE[1]},
- {id:'cirujano-dibujo',tab:'cirujano',ver:'Dibujo',name:'Lazo de cirujano',hw:null,legend:[['--lime','Hilo largo (el bajo)'],['--tag','Hilo doble y punta: con lo que haces el nudo']],view:[40,62,250,160],steps:cir,use:CIR_USE[0],video:CIR_USE[1]},
  {id:'uni',tab:'uni',grp:'Pesca',ver:'3D',name:'Uni',img:{dir:'nudo-uni',n:51},view:V3(200,25,400),steps:uni3,legend:L3,
   use:'Otra forma de amarrar el anzuelo o el destorcedor. Es fácil de hacer y aguanta bien con nylon. Da 5–6 vueltas.',
   video:['Buscar "nudo uni pesca" en YouTube','https://www.youtube.com/results?search_query=nudo+uni+pesca']},
  {id:'clinch',tab:'clinch',grp:'Pesca',ver:'3D',name:'Clinch mejorado',img:{dir:'nudo-clinch-mejorado',n:37},view:V3(200,55,400),steps:cli3,legend:L3,use:CLI_USE[0],video:CLI_USE[1]},
- {id:'clinch-dibujo',tab:'clinch',ver:'Dibujo',name:'Clinch mejorado',hw:'swivel',view:[110,92,290,150],steps:cli,use:CLI_USE[0],video:CLI_USE[1]},
+ {id:'pescador',tab:'pescador',grp:'Pesca',ver:'3D',name:'Pescador',img:{dir:'nudo-pescador',n:35},view:V3(200,40,380),steps:pes3,legend:[['#a0a0a0','Un hilo'],['#1f8a1f','El otro hilo']],
+  use:'Para unir dos hilos de grosor parecido, por ejemplo para empatar la línea. Es el más sencillo de los nudos de pescador.',
+  video:['Buscar "nudo de pescador" en YouTube','https://www.youtube.com/results?search_query=nudo+de+pescador']},
+ {id:'pescador-doble',tab:'pescador-doble',grp:'Pesca',ver:'3D',name:'Pescador doble',img:{dir:'nudo-pescador-doble',n:25},view:V3(200,60,380),steps:pesd3,legend:[['#9b0d0d','Un hilo'],['#f5a623','El otro hilo']],
+  use:'Para unir dos hilos cuando necesitas más seguridad que con el pescador sencillo: cada punta da dos vueltas en vez de una.',
+  video:['Buscar "nudo pescador doble" en YouTube','https://www.youtube.com/results?search_query=nudo+pescador+doble']},
+ {id:'pescador-triple',tab:'pescador-triple',grp:'Pesca',ver:'3D',name:'Pescador triple',img:{dir:'nudo-pescador-triple',n:35},view:V3(200,70,390),steps:pest3,legend:[['#0f8f8f','Un hilo'],['#8f1f8f','El otro hilo']],
+  use:'Como el pescador doble, pero con tres vueltas por punta. Sirve para hilos lisos que se resbalan, como el fluoro.',
+  video:['Buscar "nudo pescador triple" en YouTube','https://www.youtube.com/results?search_query=nudo+pescador+triple']},
+ {id:'carrete',tab:'carrete',grp:'Pesca',ver:'3D',name:'Nudo de carrete',img:{dir:'nudo-carrete',n:39},view:V3(200,0,390),steps:car3,legend:L3,
+  use:'Para amarrar la línea al tambor del carrete antes de embobinar.',
+  video:['Buscar "nudo de carrete" en YouTube','https://www.youtube.com/results?search_query=nudo+de+carrete+pesca']},
  {id:'serpiente',tab:'serpiente',grp:'Paracord',name:'Nudo serpiente',hw:'ring',view:[6,56,398,190],steps:sna,legend:[['--lime','Cordón verde'],['--tag','Cordón naranja']],
   use:'Para llaveros y manijas de paracord. Cada nudo empieza con el cordón contrario al anterior; eso es lo que hace el dibujo de serpiente.',
   video:['Guía de referencia (useknots.com)','https://useknots.com/paracord-knots/paracord-key-fobs/snake-knot/']},
+ {id:'corredizo',tab:'corredizo',grp:'Paracord',name:'Corredizo de pulsera',hw:null,view:[40,18,320,240],steps:cor,legend:[['--tag','Las dos puntas de la pulsera'],['--lime','Cordón aparte para el corredizo']],
+  use:'Para cerrar una pulsera de forma que se pueda agrandar y achicar: el nudo se hace con un cordón aparte y corre sobre las dos puntas.',
+  video:['Video: corredizo de pulsera','https://www.youtube.com/watch?v=FbJFPGKFE-U']},
  {id:'diamante',tab:'diamante',grp:'Paracord',ver:'3D',name:'Nudo diamante',img:{dir:'nudo-diamante',n:61},view:V3(178,0,400),steps:dia3,
   legend:[['#9b0d0d','Una mitad del cordón'],['#f5a623','La otra mitad'],['#d9d9d9','Marca blanca: la mitad del cordón (queda abajo, en el lazo)']],
   use:'Para rematar llaveros y manijas de paracord, por ejemplo después del nudo serpiente. Es un nudo redondo: en el giro de 360° se ve cómo queda por todos lados.',
@@ -342,26 +372,23 @@ function loadImgs(K){if(!K.img||K.imgs)return;K.imgs={a:[],g:[]};
 /* ---------- drawing ---------- */
 const cv=document.getElementById('cv'),fig=document.getElementById('fig'),ctx=cv.getContext('2d');
 let dpr=1,sc=1,ox=0,oy=0,VIEW=[0,0,VW,VH];
-function size(){dpr=Math.min(3,window.devicePixelRatio||1);const w=fig.clientWidth,h=fig.clientHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-  const [vx,vy,vw,vh]=VIEW;sc=Math.min(w/vw,h/vh);ox=(w-vw*sc)/2-vx*sc;oy=(h-vh*sc)/2-vy*sc;}
+let canvasRevision = 0;
+function size() {
+  dpr = Math.min(3, window.devicePixelRatio || 1);
+  const w = fig.clientWidth, h = fig.clientHeight;
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  const [vx, vy, vw, vh] = VIEW;
+  sc = Math.min(w / vw, h / vh);
+  ox = (w - vw * sc) / 2 - vx * sc;
+  oy = (h - vh * sc) / 2 - vy * sc;
+  canvasRevision++;
+}
 const ro=new ResizeObserver(size);ro.observe(fig);size();
 const STEEL='#d5dde0',STEELD='#5d7378',LIME='#c6f03a',TAG='#ff8a1f';
 function strokeSteel(fn,w){ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=STEELD;ctx.lineWidth=w+2;ctx.beginPath();fn();ctx.stroke();ctx.strokeStyle=STEEL;ctx.lineWidth=w;ctx.beginPath();fn();ctx.stroke();}
 function hw(kind,front){
-  if(kind==='hook'){const [ex,ey]=E;
-    if(!front){strokeSteel(()=>{ctx.moveTo(ex,ey+9);ctx.lineTo(ex,ey+87);ctx.arc(ex-22,ey+87,22,0,Math.PI,false);ctx.lineTo(ex-44,ey+60);},4.2);
-      strokeSteel(()=>{ctx.moveTo(ex-44,ey+60);ctx.lineTo(ex-37,ey+71);},3);
-      strokeSteel(()=>ctx.ellipse(ex,ey,6,10,0,-Math.PI/2,Math.PI/2),3.2);}
-    else strokeSteel(()=>ctx.ellipse(ex,ey,6,10,0,Math.PI/2,Math.PI*1.5),3.2);
-  }else if(kind==='ring'){if(!front)strokeSteel(()=>ctx.ellipse(24,150,9,17,0,0,Math.PI*2),3.6);
-  }else if(kind==='swivel'){
-    if(!front){strokeSteel(()=>{ctx.moveTo(304,150);ctx.lineTo(320,150);},3);
-      ctx.fillStyle=STEEL;ctx.strokeStyle=STEELD;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(318,141,30,18,8);ctx.fill();ctx.stroke();
-      strokeSteel(()=>{ctx.moveTo(348,150);ctx.lineTo(356,150);},3);
-      strokeSteel(()=>ctx.ellipse(380,150,20,8,0,0,Math.PI*2),2.6);
-      strokeSteel(()=>ctx.ellipse(300,150,4.5,11,0,-Math.PI/2,Math.PI/2),3);}
-    else strokeSteel(()=>ctx.ellipse(300,150,4.5,11,0,Math.PI/2,Math.PI*1.5),3);
-  }
+  if(kind==='ring'&&!front)strokeSteel(()=>ctx.ellipse(24,150,9,17,0,0,Math.PI*2),3.6);
 }
 function prop(p,a){if(a<=0.01)return;ctx.globalAlpha=a;
   if(p.type==='arrow'){const L=34,x2=p.x+Math.cos(p.ang)*L,y2=p.y+Math.sin(p.ang)*L;ctx.strokeStyle='#fff';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(x2,y2);
@@ -369,21 +396,164 @@ function prop(p,a){if(a<=0.01)return;ctx.globalAlpha=a;
   else if(p.type==='pencap'){ctx.fillStyle='#2f6fd6';ctx.strokeStyle='#e9eef0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.stroke();
     ctx.fillStyle='#e9eef0';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();}
   ctx.globalAlpha=1;}
-function runsOf(P,from,to,T){
-  const R={'-1':[],'0':[],'1':[]};let cur=null;
-  for(let i=from;i<=to;i++){
-    const z=P[i].z,lay=z>0.5?1:z<-0.5?-1:0,col=i>=T?1:0;
-    if(!cur||cur.lay!==lay||cur.col!==col){cur={lay,col,P,ix:i>from?[i-1]:[]};R[lay].push(cur);}
-    cur.ix.push(i);
-  }return R;}
-function drawRuns(runs,water,dy=0){
-  const path=r=>{const P=r.P;ctx.beginPath();r.ix.forEach((i,k)=>k?ctx.lineTo(P[i].x,P[i].y+dy):ctx.moveTo(P[i].x,P[i].y+dy));};
-  ctx.lineJoin='round';ctx.lineCap='butt';ctx.strokeStyle=water;ctx.lineWidth=LW+3.6;
-  for(const r of runs){path(r);ctx.stroke();}
-  ctx.lineCap='round';ctx.lineWidth=LW;
-  for(const r of runs){ctx.strokeStyle=r.col?TAG:LIME;path(r);ctx.stroke();}
-  ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=1.4;
-  for(const r of runs){path(r);ctx.stroke();}
+const tubeColors = [
+  {rim: '#536529', mid: '#97b92e', face: LIME, shine: '#e0f995'},
+  {rim: '#803f1c', mid: '#d66821', face: TAG,  shine: '#ffc381'}
+];
+const ropeLengths = new WeakMap();
+function arcLengths(P) {
+  let s = ropeLengths.get(P);
+  if (!s) {
+    s = cum(P);
+    ropeLengths.set(P, s);
+  }
+  return s;
+}
+
+function runsOf(P, from, to, T) {
+  const layers = {'-1': [], '0': [], '1': []};
+  let run;
+  // El color cambia en el vértice T. La profundidad usa el umbral actual.
+  for (let i = from; i < to; i++) {
+    const z = P[i + 1].z, lay = z > 0.5 ? 1 : z < -0.5 ? -1 : 0;
+    const col = i >= T ? 1 : 0;
+    if (!run || run.lay !== lay || run.col !== col) {
+      run = {P, lay, col, first: i, last: i + 1, head: i === from, tail: false};
+      layers[lay].push(run);
+    }
+    run.last = i + 1;
+    run.tail = run.last === to;
+  }
+  if (from === to && P[from]) {
+    const z = P[from].z, lay = z > 0.5 ? 1 : z < -0.5 ? -1 : 0;
+    layers[lay].push({P, lay, col: from >= T ? 1 : 0, first: from, last: to, head: true, tail: true});
+  }
+  return layers;
+}
+
+function addBraid(path, run, w) {
+  const {P, first, last} = run;
+  const s = arcLengths(P);
+  const pitch = w * 0.88;
+  let next = (Math.floor(s[first] / pitch) + 1) * pitch;
+  for (let i = first; i < last; i++) {
+    const a = P[i], b = P[i + 1], length = s[i + 1] - s[i];
+    if (length < 1e-8) continue;
+    const tx = (b.x - a.x) / length, ty = (b.y - a.y) / length;
+    for (; next <= s[i + 1]; next += pitch) {
+      const x = a.x + (next - s[i]) * tx, y = a.y + (next - s[i]) * ty;
+      const wing = 0.30 * w, back = 0.22 * w;
+      path.moveTo(x - back * tx - wing * ty, y - back * ty + wing * tx);
+      path.lineTo(x, y);
+      path.lineTo(x - back * tx + wing * ty, y - back * ty - wing * tx);
+    }
+  }
+}
+
+function tubeLayer(brush, runs, woven) {
+  const w = woven ? 7.2 : LW;
+  const groups = [];
+  const texture = woven && w * sc >= 4.8;
+  for (const r of runs) {
+    let g = groups.at(-1);
+    if (!g || g.col !== r.col) {
+      g = {col: r.col, path: new Path2D(), shadow: new Path2D(), braid: new Path2D(), ends: []};
+      groups.push(g);
+    }
+    const p = r.P[r.first];
+    g.path.moveTo(p.x, p.y);
+    const s = arcLengths(r.P);
+    const start = s[r.first] + (r.head ? 0 : 0.34 * w);
+    const end = s[r.last] - (r.tail ? 0 : 0.34 * w);
+    let hasShadow = false;
+    for (let i = r.first; i < r.last; i++) {
+      const a = r.P[i], b = r.P[i + 1], len = s[i + 1] - s[i];
+      if (len <= 1e-8) continue;
+      const tx = (b.x - a.x) / len, ty = (b.y - a.y) / len;
+      // Un solape corto tapa la costura de las tapas planas entre capas.
+      if (i === r.first && !r.head) g.path.moveTo(a.x - 0.28 * tx, a.y - 0.28 * ty);
+      const extra = i + 1 === r.last && !r.tail ? 0.28 : 0;
+      g.path.lineTo(b.x + extra * tx, b.y + extra * ty);
+      const lo = Math.max(s[i], start), hi = Math.min(s[i + 1], end);
+      if (lo >= hi) continue;
+      if (!hasShadow) g.shadow.moveTo(a.x + (lo - s[i]) * tx, a.y + (lo - s[i]) * ty);
+      g.shadow.lineTo(a.x + (hi - s[i]) * tx, a.y + (hi - s[i]) * ty);
+      hasShadow = true;
+    }
+    if (r.head) g.ends.push(p);
+    if (r.tail && (r.last !== r.first || !r.head)) g.ends.push(r.P[r.last]);
+    if (texture) addBraid(g.braid, r, w);
+  }
+
+  brush.save();
+  brush.lineJoin = 'round';
+  brush.lineCap = 'butt';
+  // Sobre un lienzo transparente, la sombra solo tiñe material ya dibujado.
+  brush.save();
+  brush.translate(w * 0.10, w * 0.17);
+  brush.globalCompositeOperation = 'source-atop';
+  for (const [width, ink] of [[w + 2.8, 'rgba(10,20,17,.14)'], [w + 1.2, 'rgba(10,20,17,.35)']]) {
+    brush.lineWidth = width;
+    brush.strokeStyle = ink;
+    for (const g of groups) brush.stroke(g.shadow);
+  }
+  brush.restore();
+
+  function band(g, width, color, offset) {
+    brush.save();
+    brush.translate(-offset, -offset);
+    brush.strokeStyle = brush.fillStyle = color;
+    brush.lineWidth = width;
+    brush.stroke(g.path);
+    for (const p of g.ends) {
+      brush.beginPath();
+      brush.arc(p.x, p.y, width / 2, 0, 2 * Math.PI);
+      brush.fill();
+    }
+    brush.restore();
+  }
+  groups.forEach(g => {
+    const c = tubeColors[g.col];
+    band(g, w, c.rim, 0);
+    band(g, 0.82 * w, c.mid, 0.035 * w);
+    band(g, 0.56 * w, c.face, 0.075 * w);
+    band(g, (woven ? 0.13 : 0.17) * w, c.shine, 0.14 * w);
+    if (texture) {
+      brush.lineWidth = 0.12 * w;
+      brush.strokeStyle = 'rgba(53,39,18,.43)';
+      brush.stroke(g.braid);
+    }
+  });
+  brush.restore();
+}
+
+function drawRuns(runs) {
+  if (runs.length) tubeLayer(ctx, runs, KN().grp === 'Paracord');
+}
+
+// El recorte se pinta opaco una vez y el fundido se aplica a la pieza completa.
+const looseEndBitmaps = new WeakMap();
+function drawLooseEnd(x) {
+  const scale = dpr * sc;
+  let b = looseEndBitmaps.get(x.P);
+  if (!b || b.first !== x.rem || b.scale !== scale) {
+    const pts = x.P.slice(x.rem);
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    const left = Math.floor(Math.min(...xs) - 5), top = Math.floor(Math.min(...ys) - 5);
+    const tile = document.createElement('canvas');
+    tile.width = Math.ceil((Math.max(...xs) + 5 - left) * scale);
+    tile.height = Math.ceil((Math.max(...ys) + 5 - top) * scale);
+    const brush = tile.getContext('2d');
+    brush.setTransform(scale, 0, 0, scale, -left * scale, -top * scale);
+    const layers = runsOf(x.P, x.rem, x.P.length - 1, x.T);
+    for (const z of [-1, 0, 1]) tubeLayer(brush, layers[z], KN().grp === 'Paracord');
+    b = {first: x.rem, scale, tile, left, top};
+    looseEndBitmaps.set(x.P, b);
+  }
+  ctx.save();
+  ctx.globalAlpha = x.a;
+  ctx.drawImage(b.tile, b.left, b.top + x.dy, b.tile.width / scale, b.tile.height / scale);
+  ctx.restore();
 }
 const st={k:0,tau:0,mode:'none',target:0,hold:0,speed:1,loop:false};
 const KN=()=>KNOTS[st.k],NS=()=>KN().steps.length-1;
@@ -396,30 +566,98 @@ function drawImg(K,S,e){
   if(ok(L[i])){ctx.imageSmoothingQuality='high';ctx.drawImage(L[i],0,0,400,400);}
   else{ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='600 16px Barlow,sans-serif';ctx.textAlign='center';ctx.fillText('Cargando…',200,200);}
 }
-function draw(){
-  const K=KN(),{k,e}=cur(),S=K.steps[k];
-  const W=cv.width,H=cv.height,water=getComputedStyle(fig).backgroundColor||'#0f4a50';
-  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=water;ctx.fillRect(0,0,W,H);
-  ctx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
-  if(K.img){drawImg(K,S,k?e:1);return;}
-  const G=S.geom(k?(S.raw?e:ease(e)):1),SS=G.strands||[G];
-  const prev=k?K.steps[k-1].props:[],now=S.props,ids=new Set(now.map(p=>p.id)),pids=new Set(prev.map(p=>p.id));
-  const props=[...now.map(p=>[p,pids.has(p.id)?1:ease(e)]),...prev.filter(p=>!ids.has(p.id)).map(p=>[p,1-ease(e)])];
-  hw(K.hw,false);
-  const L={'-1':[],'0':[],'1':[]},extra=[];
-  for(const g of SS){const P=g.P;let end=P.length-1;
-    if(g.cutLen!=null){const c=cum(P),tot=c[c.length-1];let ci=P.length-1;while(ci>0&&tot-c[ci]<g.cutLen)ci--;
-      if(g.cutE<0.45)extra.push({tick:ci,a:Math.min(1,g.cutE/0.2),P});else{end=ci;extra.push({rem:ci,a:1-(g.cutE-0.45)/0.55,dy:(g.cutE-0.45)*70,P,T:g.T});}}
-    const R=runsOf(P,0,end,g.T);for(const l in L)L[l].push(...R[l]);}
-  drawRuns(L['-1'],water);drawRuns(L['0'],water);hw(K.hw,true);drawRuns(L['1'],water);
-  for(const x of extra){const P=x.P;
-    if(x.rem!=null&&x.a>0){ctx.globalAlpha=x.a;const RR=runsOf(P,x.rem,P.length-1,x.T);drawRuns([...RR['-1'],...RR['0'],...RR['1']],water,x.dy);ctx.globalAlpha=1;}
-    if(x.tick!=null){const i=x.tick,j=Math.min(P.length-1,i+2),dx=P[j].x-P[i].x,dy=P[j].y-P[i].y,h=Math.hypot(dx,dy)||1,nx=-dy/h*11,ny=dx/h*11;
-      ctx.globalAlpha=x.a;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(P[i].x-nx,P[i].y-ny);ctx.lineTo(P[i].x+nx,P[i].y+ny);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}}
-  if(S.type==='route')for(const g of SS)if(g.work!=null&&g.P[g.work]){const w=g.P[g.work];ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(w.x,w.y,11,0,Math.PI*2);ctx.stroke();}
-  for(const [p,a] of props)prop(p,a);
-}
+let paintedKnot, paintedTau, paintedWater, paintedRevision;
+function draw() {
+  const K = KN(), water = getComputedStyle(fig).backgroundColor;
+  if (!K.img && paintedKnot === K && paintedTau === st.tau &&
+      paintedWater === water && paintedRevision === canvasRevision) return;
+  paintedKnot = K;
+  paintedTau = st.tau;
+  paintedWater = water;
+  paintedRevision = canvasRevision;
 
+  const {k, e} = cur(), S = K.steps[k], W = cv.width, H = cv.height;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+  if (K.img) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = water;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    drawImg(K, S, k ? e : 1);
+    return;
+  }
+
+  const G = S.geom(k ? (S.raw ? e : ease(e)) : 1), strands = G.strands || [G];
+  const layers = {'-1': [], '0': [], '1': []}, extra = [];
+  hw(K.hw, false);
+  for (const g of strands) {
+    const P = g.P;
+    let end = P.length - 1;
+    if (g.cutLen != null) {
+      let i = g.cutIndex;
+      if (i == null) {
+        const c = arcLengths(P), total = c.at(-1);
+        i = end;
+        while (i > 0 && total - c[i] < g.cutLen) i--;
+      }
+      if (g.cutE < 0.45) {
+        extra.push({tick: i, a: Math.min(1, g.cutE / 0.2), P});
+      } else {
+        end = i;
+        extra.push({rem: i, a: 1 - (g.cutE - 0.45) / 0.55, dy: (g.cutE - 0.45) * 70, P, T: g.T});
+      }
+    }
+    const r = runsOf(P, 0, end, g.T);
+    for (const z of [-1, 0, 1]) layers[z].push(...r[z]);
+  }
+  drawRuns(layers[-1]);
+  drawRuns(layers[0]);
+  hw(K.hw, true);
+  drawRuns(layers[1]);
+
+  for (const x of extra) {
+    if (x.rem != null && x.a > 0) drawLooseEnd(x);
+    if (x.tick == null) continue;
+    const a = x.P[x.tick], b = x.P[Math.min(x.P.length - 1, x.tick + 2)];
+    const h = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const nx = (a.y - b.y) * 11 / h, ny = (b.x - a.x) * 11 / h;
+    ctx.save();
+    ctx.globalAlpha = x.a;
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(a.x - nx, a.y - ny);
+    ctx.lineTo(a.x + nx, a.y + ny);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (S.type === 'route') {
+    for (const g of strands) {
+      const p = g.work == null ? null : g.P[g.work];
+      if (!p) continue;
+      ctx.strokeStyle = 'rgba(255,255,255,.85)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 11, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+  }
+  const prev = k ? K.steps[k - 1].props : [], now = S.props;
+  for (const p of now) prop(p, prev.some(q => q.id === p.id) ? 1 : ease(e));
+  for (const p of prev) if (!now.some(q => q.id === p.id)) prop(p, 1 - ease(e));
+
+  // Al final también queda opaco el bitmap que se copia para las capturas.
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.fillStyle = water;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
 /* ---------- UI ---------- */
 const $=id=>document.getElementById(id);
 const SPEEDS=[[0.25,'0,25×'],[0.5,'0,5×'],[1,'1×'],[1.5,'1,5×'],[2,'2×']];
@@ -483,7 +721,7 @@ if(hk>=0)k0=hk;
 window.addEventListener('hashchange',()=>{const i=KNOTS.findIndex(k=>'#'+k.id===location.hash);if(i>=0&&i!==st.k)setKnot(i);});
 setKnot(k0);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
-window.__nudos={st,KNOTS};
+window.__nudos={st,KNOTS,draw};
 requestAnimationFrame(frame);
 }
 </script>
