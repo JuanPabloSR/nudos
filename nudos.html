@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nudos de pesca y paracord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical field card, calm and readable in the sun at the lake
+   IDEA: the waterproof knot card that lives in the tackle box
+   PICTURE: the knot tying itself over dark lake water, large, lime nylon and an orange tag end
+   COLOUR and TYPE: lake teal field, lime line, orange tag; Barlow Condensed titles + Barlow text
+   LAYOUT: modest title, knot tabs, big stage, step caption, controls, clickable steps; rules below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1416);--ink:light-dark(#10201f,#e6efed);--mut:light-dark(#4b5e5c,#9db2af);--line:light-dark(#dbe5e3,#22363a);--soft:light-dark(#eef4f3,#132124);--water:light-dark(#0f4a50,#0c3a3f);--acc:light-dark(#0f4a50,#86d9d1);--accInk:light-dark(#ffffff,#08201f);--lime:#c6f03a;--tag:#ff8a1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:28px;margin-bottom:12px}
+.sub{color:var(--mut);margin:6px 0 16px;max-width:62ch}
+.tabs{display:grid;gap:8px;margin-bottom:14px}
+.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.grp>span{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);width:78px}
+.ver{display:flex;gap:6px;align-items:center;margin:-4px 0 14px;font-size:14px;color:var(--mut)}.ver[hidden]{display:none}
+.ver button{min-height:40px;padding:0 14px}
+.ver button[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.legend a{color:inherit}
+.tabs button,.ctl button,.speed button,.ver button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true],.speed button[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}}
+.fig{position:relative;width:100%;aspect-ratio:4/3;max-height:64vh;border-radius:16px;background:var(--water);overflow:hidden}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.scrub{position:relative;margin-top:6px;padding:0 2px}
+.scrub input{width:100%;height:44px;margin:0;accent-color:var(--tag);cursor:pointer}
+.ticks{position:relative;height:20px;font-size:13px;color:var(--mut);margin:0 9px}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:899px){.stage{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 4px;margin:0 -2px}.fig{max-height:42vh}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.cap{background:var(--soft);border-radius:14px;padding:14px 16px}
+.cap small{display:block;color:var(--mut);font-weight:600;font-size:14px}
+.cap p{margin:4px 0 0;font-size:19px;line-height:1.4;font-weight:500;min-height:2.8em}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ctl .play{background:var(--tag);border-color:var(--tag);color:#1d1205;min-width:140px}
+.speedrow{margin-top:14px}.speedrow span{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.speed{display:flex;gap:6px;flex-wrap:wrap}.speed button{padding:0 12px;min-width:56px}
+.loop{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;min-height:44px}
+.loop input{width:22px;height:22px;accent-color:var(--acc)}
+ol.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:4px}
+ol.steps button{width:100%;text-align:left;font:15px/1.35 Barlow,sans-serif;color:var(--ink);background:transparent;border:0;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;cursor:pointer;min-height:44px}
+ol.steps button b{font-family:"Barlow Condensed",sans-serif;font-size:18px;color:var(--mut)}
+ol.steps button[aria-current=step]{background:var(--soft)}
+ol.steps button[aria-current=step] b{color:var(--tag)}
+.use{font-size:15px;color:var(--mut);margin:14px 0 0}.use a{color:var(--acc)}
+.rules{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin:0;padding:0;list-style:none}
+.rules li{border-top:2px solid var(--line);padding-top:10px}
+.rules strong{display:block;font-size:17px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<section class="band">
+  <h1>Nudos, paso a paso</h1>
+  <p class="sub">Elige el nudo y dale reproducir, o arrastra la barra debajo de la animación para moverla tú mismo. También puedes tocar cualquier paso de la lista.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="ver" id="ver" role="group" aria-label="Tipo de animación" hidden></div>
+  <div class="grid">
+    <div class="stage">
+      <div class="fig" id="fig"><canvas id="cv" role="img" aria-label="Animación del nudo"></canvas></div>
+      <div class="scrub"><input type="range" id="scrub" min="0" max="6" step="0.001" value="0" aria-label="Avance del nudo, arrastra para moverlo"><div class="ticks" id="ticks"></div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div>
+      <div class="cap" aria-live="polite"><small id="stepno">Inicio</small><p id="captxt"></p></div>
+      <div class="ctl">
+        <button id="prev" aria-label="Paso anterior">‹ Anterior</button>
+        <button id="play" class="play">▶ Reproducir</button>
+        <button id="next" aria-label="Paso siguiente">Siguiente ›</button>
+        <button id="again">↺ Repetir paso</button>
+      </div>
+      <div class="speedrow"><span>Velocidad</span><div class="speed" id="speed"></div></div>
+      <label class="loop"><input type="checkbox" id="loop"> Repetir en bucle</label>
+      <ol class="steps" id="steps"></ol>
+      <p class="use" id="use"></p>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <h2>Reglas para los nudos de pesca</h2>
+  <ul class="rules">
+    <li><strong>Siempre mójalo antes de apretar</strong>Con saliva o agua. Aprieta parejo, sin tirones.</li>
+    <li><strong>Si se ve blanco o arrugado, se quemó</strong>Córtalo y hazlo otra vez. No vale la pena arriesgar la cachama.</li>
+    <li><strong>Pruébalo antes de lanzar</strong>Engancha el anzuelo con el alicate o en madera, enrolla el hilo en un trapo y da jalonazos fuertes hacia un lado, no hacia la cara.</li>
+    <li><strong>Corta dejando 3–5 mm</strong>Milímetros, no centímetros. Muy corto se puede soltar; muy largo se enreda.</li>
+  </ul>
+</section>
+</main>
+<script>
+{
+const VW=400,VH=300,LW=5.2,DUR=2.4,HOLD=1.1,KS=10;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-((-2*t+2)**3)/2;
+const smooth=u=>u*u*(3-2*u),clamp=u=>Math.max(0,Math.min(1,u));
+
+/* Catmull-Rom with a fixed number of points per segment, so two shapes built
+   from the same control points always line up point by point. */
+function densef(pts){
+  const P=pts.map(p=>({x:p[0],y:p[1],z:p[2]||0,m:p[3]||null}));const out=[];
+  for(let i=0;i<P.length-1;i++){
+    const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+    for(let j=0;j<KS;j++){
+      const t=j/KS,t2=t*t,t3=t2*t,cr=(a,b,c,d)=>0.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);
+      out.push({x:cr(p0.x,p1.x,p2.x,p3.x),y:cr(p0.y,p1.y,p2.y,p3.y),z:lerp(p1.z,p2.z,t),m:j===0?p1.m:null});
+    }
+  }
+  const L=P[P.length-1];out.push({x:L.x,y:L.y,z:L.z,m:L.m});return out;
+}
+function cum(P){const c=[0];for(let i=1;i<P.length;i++)c.push(c[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y));return c;}
+const mark=(P,m)=>P.findIndex(p=>p.m===m);
+function truncate(P,c,l){
+  if(l>=c[c.length-1])return P;
+  let i=0;while(i<c.length-2&&c[i+1]<=l)i++;
+  const u=(l-c[i])/((c[i+1]-c[i])||1),a=P[i],b=P[i+1];
+  const out=P.slice(0,i+1);out.push({x:lerp(a.x,b.x,u),y:lerp(a.y,b.y,u),z:lerp(a.z,b.z,u)});
+  if(out.length<2)out.unshift({...a});return out;
+}
+/* Doubled line (bight): both legs follow the centre line C, joined by a rounded tip. */
+function doubled(C,o){
+  const s=cum(C),L=s[s.length-1],d0=o.d,dT=o.dTip==null?d0:o.dTip,tl=o.tipLen||40;
+  const dd=i=>d0+(dT-d0)*smooth(clamp((s[i]-(L-tl))/tl));
+  let ln={tx:1,ty:0};
+  const nr=C.map((p,i)=>{const a=C[Math.max(0,i-1)],b=C[Math.min(C.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,h=Math.hypot(dx,dy);if(h>1e-6)ln={tx:dx/h,ty:dy/h};return ln;});
+  const out=C.map((p,i)=>{const n=nr[i],r=dd(i);return{x:p.x+n.ty*r,y:p.y-n.tx*r,z:p.z};});
+  const ret=C.map((p,i)=>{const n=nr[i],r=dd(i);return{x:p.x-n.ty*r,y:p.y+n.tx*r,z:p.z};}).reverse();
+  const e=C.length-1,n=nr[e],r=dd(e),tip=[];
+  for(let k=1;k<18;k++){const a=Math.PI*k/18,vx=n.ty*Math.cos(a)+n.tx*Math.sin(a),vy=-n.tx*Math.cos(a)+n.ty*Math.sin(a);tip.push({x:C[e].x+vx*r,y:C[e].y+vy*r,z:C[e].z});}
+  const head=densef([...o.st,[out[0].x,out[0].y]]);head.pop();
+  const re=ret[ret.length-1],tail=o.tl?densef([[re.x,re.y],...o.tl]).slice(1):[];
+  const h=head.length+out.length;
+  return{P:[...head,...out,...tip,...ret,...tail],T:head.length,work:h+8,X:h+tip.length+ret.length-1};
+}
+/* Folding the end back over itself, like a hinge. */
+function fold(o,th){
+  const P=[],y=o.P[1]-o.d;
+  for(let x=-80;x<o.P[0];x+=10)P.push({x,y,z:0});
+  P.push({x:o.P[0],y,z:0});const T=Math.max(0,P.findIndex(p=>p.x>=o.S));
+  const na=Math.max(2,Math.ceil(th*10));let a=-Math.PI/2;
+  for(let k=1;k<=na;k++){a=-Math.PI/2+th*k/na;P.push({x:o.P[0]+Math.cos(a)*o.d,y:o.P[1]+Math.sin(a)*o.d,z:0});}
+  const rem=o.len-o.d*th,tx=-Math.sin(a),ty=Math.cos(a),last=P[P.length-1];
+  for(let k=1;k<=12;k++)P.push({x:last.x+tx*rem*k/12,y:last.y+ty*rem*k/12,z:0});
+  return{P,T,work:P.length-1};
+}
+function helix(x0,x1,n,yc,r){const p=[],m=n*4;for(let k=0;k<=m;k++){const x=x0+(x1-x0)*k/m,f=k%4;p.push(f===0?[x,yc+r,0]:f===1?[x,yc,1]:f===2?[x,yc-r,0]:[x,yc,-1]);}return p;}
+const at=(o,arr)=>arr.map(p=>[o[0]+p[0],o[1]+p[1],p[2]||0]);
+const scaleAbout=(c,s,sy)=>p=>[c[0]+(p[0]-c[0])*s,c[1]+(p[1]-c[1])*(sy||s),p[2]||0,p[3]];
+const TRE=[[0,0],[35,0],[68,-10],[76,-34],[56,-52],[32,-46],[22,-22],[26,0,1],[32,22],[54,32],[72,20],[68,-6,-1],[62,-22],[28,-32,1]];
+const arrow=(id,x,y,ang)=>({id,type:'arrow',x,y,ang});
+
+/* Step builders */
+function routeSingle(full,from,to){const P=densef(full),c=cum(P),T=mark(P,'T'),a=c[mark(P,from)],b=c[mark(P,to)];
+  return e=>{const Q=truncate(P,c,lerp(a,b,e));return{P:Q,T:T<Q.length?T:1e9,work:Q.length-1};};}
+function routeDbl(center,o,from,to,dTipFn){const C=densef(center),c=cum(C),a=c[mark(C,from)],b=c[mark(C,to)];
+  return e=>{const p=dTipFn?dTipFn(e):{};return doubled(truncate(C,c,lerp(a,b,e)),{...o,...p});};}
+function morph(A,B){return e=>({P:A.P.map((p,i)=>({x:lerp(p.x,B.P[i].x,e),y:lerp(p.y,B.P[i].y,e),z:lerp(p.z,B.P[i].z,e)})),T:B.T,X:B.X});}
+function stagedPts(L,Tt,stage,e){return L.map((p,i)=>{const u=ease(clamp((e-(stage[i]||0)*0.45)/0.55)),q=Tt[i];return[lerp(p[0],q[0],u),lerp(p[1],q[1],u),lerp(p[2]||0,q[2]||0,u),p[3]];});}
+function cutStep(G,keep){const c=cum(G.P),len=c[c.length-1]-c[G.X]-keep;return e=>({...G,cutLen:len,cutE:e});}
+
+/* ---------- Palomar ---------- */
+const E=[250,118];
+const pal=(()=>{
+  const st=[[-80,115],[30,115]],tl=[[70,121]],F={P:[145,118],S:80,d:3,len:75+3*Math.PI};
+  const C=[[80,118],[145,118,0,'e1'],[250,118],[285,118,0,'e2'],...at(E,TRE).slice(2),[262,76,0,'e3'],[244,82],[226,112],[222,160],[228,205,0,'e4']];
+  const Ct=C.map((p,i)=>i<2?[E[0]-12+i*6,118,0,p[3]]:scaleAbout(E,.3)(p));
+  const B=doubled(densef(Ct),{st,tl,d:2.6,dTip:9,tipLen:22}),i3=C.findIndex(p=>p[3]==='e3'),stg=C.map((p,i)=>i>=i3?0:1);
+  return[
+    {type:'start',geom:()=>fold(F,0),cap:'Así empieza. Verde es el hilo que va a la caña y naranja es la punta.'},
+    {type:'route',geom:e=>fold(F,Math.PI*e),cap:'Dobla la punta del hilo unos 15 cm, para que quede el hilo doble.'},
+    {type:'route',geom:routeDbl(C,{st,tl,d:3},'e1','e2'),cap:'Pasa el hilo doble por el ojo del anzuelo.'},
+    {type:'route',geom:routeDbl(C,{st,tl,d:3},'e2','e3'),cap:'Con el hilo doble haz un nudo simple flojo, con el anzuelo colgando debajo.'},
+    {type:'route',geom:routeDbl(C,{st,tl,d:3},'e3','e4',e=>({dTip:lerp(3,30,e),tipLen:70})),cap:'Pasa el anzuelo completo por el lazo que sobra en la punta.'},
+    {type:'morph',raw:true,dur:1.6,geom:e=>{const u0=ease(clamp(e/0.55)),u1=ease(clamp((e-0.45)/0.55));return doubled(densef(stagedPts(C,Ct,stg,e)),{st,tl,d:lerp(3,2.6,u1),dTip:lerp(30,9,u0),tipLen:lerp(70,22,u0)});},props:[arrow('a',112,104,Math.PI),arrow('b',124,134,Math.PI),arrow('c',228,246,Math.PI/2)],cap:'Moja con saliva y jala el hilo largo y la puntica a la vez. Primero el lazo sube por el anzuelo hasta el ojo; después el nudo se cierra encima.'},
+    {type:'cut',geom:cutStep(B,4),cap:'Corta dejando 3 a 5 milímetros de punta (no centímetros).'}
+  ];})();
+
+/* ---------- Cirujano ---------- */
+const A0=[160,150];
+const cir=(()=>{
+  const st=[[-80,147],[100,147]],tl=[[135,153]],F={P:[195,150],S:160,d:3,len:60+3*Math.PI};
+  const T0=at(A0,TRE);T0[1][3]='e1';T0[T0.length-1][3]='e2';
+  const C=[...T0,[174,130],[178,152,1],[186,176],[212,188],[238,174],[234,142,-1],[226,124],[194,112,1],[178,100],[166,90,0,'e3']];
+  const Ct=C.map(scaleAbout([200,135],.3));
+  const B=doubled(densef(Ct),{st,tl,d:2.4,dTip:14,tipLen:18});
+  const pen={id:'pen',type:'pencap',x:190,y:121,r:7};
+  return[
+    {type:'start',geom:()=>fold(F,0),cap:'Así empieza: la punta del fluoro, del lado del bajo donde va el lazo.'},
+    {type:'route',geom:e=>fold(F,Math.PI*e),cap:'Dobla la punta 5–6 cm. Así el lazo te sale de 1–2 cm.'},
+    {type:'route',geom:routeDbl(C,{st,tl,d:3},'e1','e2'),cap:'Con el hilo doble, haz un nudo simple: el lazo da la vuelta y entra por el ojo que se formó.'},
+    {type:'route',geom:routeDbl(C,{st,tl,d:3},'e2','e3'),cap:'Pasa el lazo otra vez por el mismo ojo (doble). Si se corre, pásalo una tercera vez (triple).'},
+    {type:'morph',raw:true,dur:1.5,geom:e=>{const u=ease(e);return doubled(densef(stagedPts(C,Ct,[],e)),{st,tl,d:lerp(3,2.4,u),dTip:lerp(3,14,u),tipLen:lerp(40,18,u)});},props:[pen,arrow('a',92,138,Math.PI),arrow('b',112,166,Math.PI),arrow('c',178,110,-2.44)],cap:'Moja, mete un lapicero en el lazo (el círculo azul) y jala fuerte el hilo largo y la puntica a la vez.'},
+    {type:'cut',geom:cutStep(B,4),props:[pen],cap:'Corta dejando 3–5 mm. Listo el lazo para engancharlo en el destorcedor.'}
+  ];})();
+
+/* ---------- Clinch ---------- */
+const cli=(()=>{
+  const hx=helix(270,200,5,150,9);hx[hx.length-1][3]='e2';
+  const full=[[-80,150],[150,150],[282,150,0,'e0'],[300,150,0,'T'],[306,154],[308,164],[296,171],[280,166,0,'e1'],...hx,
+    [192,170],[200,184],[235,190],[268,186],[284,170,1],[288,159],[290,150,-1],[292,138,0,'e3'],
+    [284,124],[264,120],[248,130],[246,141,1],[246,150,1],[246,159,1],[244,172],[242,190,-1,'X'],[238,202],[230,214,0,'e4']];
+  const tf=scaleAbout([300,150],.33,.6),n=full.length;
+  const tight=full.map((p,i)=>i<4||i>=n-2?p:tf(p));
+  const PA=densef(full),PB=densef(tight),T=mark(PA,'T'),X=mark(PA,'X');
+  const B={P:PB,T,X},stg=full.map((p,i)=>i>=4&&i<=28?1:0);
+  const r=(a,b)=>routeSingle(full,a,b);
+  return[
+    {type:'start',geom:()=>r('e0','e0')(0),cap:'Así empieza: el hilo de la caña llega a la argollita chiquita del destorcedor.'},
+    {type:'route',geom:r('e0','e1'),cap:'Pasa la punta por la argollita chiquita y deja unos 15 cm.'},
+    {type:'route',geom:r('e1','e2'),cap:'Da vueltas con la punta alrededor del hilo largo: 5–6 con nylon, 4 con fluoro 0,40.'},
+    {type:'route',geom:r('e2','e3'),cap:'Devuélvete y mete la punta por la argollita que quedó junto al ojo.'},
+    {type:'route',geom:r('e3','e4'),cap:'Luego pásala por la argolla grande que se acaba de formar.'},
+    {type:'morph',raw:true,dur:1.6,geom:e=>({P:densef(stagedPts(full,tight,stg,e)),T,X}),props:[arrow('a',172,136,Math.PI),arrow('b',352,172,0)],cap:'Moja y aprieta despacio jalando el hilo largo. Primero se cierra la argolla grande; después las vueltas se juntan contra el ojo.'},
+    {type:'cut',geom:cutStep(B,5),cap:'Corta dejando 3–5 mm.'}
+  ];})();
+
+/* ---------- Serpiente (dos cordones) ---------- */
+const sna=(()=>{
+  const CK={1:[185,160],2:[320,140]},SC=.38,DX=135;
+  const mir=a=>a.map(p=>[p[0]+DX,300-p[1],p[2]||0]);
+  const A1=[[128,126],[140,150],[152,178,1],[158,200],[172,210],[188,200],[192,178,-1],[193,150],[196,128],[214,116]];
+  const B2=[[248,170],[254,145],[250,112,-1],[240,92],[220,86],[204,96],[199,125,1]];
+  const B3=[[186,140],[172,160],[170,178,1],[171,195],[172,210,-1],[172,228]];
+  const q=(p,m,...ops)=>({x:p[0],y:p[1],z:p[2]||0,m:m||null,ops});
+  const K1=[1],K2=[2];
+  const A=[q([30,142]),q([80,126]),q([110,122],'a0'),...A1.map(p=>q(p,null,K1)),
+    q([240,112],null,[1,240,122]),q([275,112],null,[1,275,122]),q([380,112],'a1',[1,380,122],K2),
+    ...mir(B2).map((p,i,a)=>q(p,i===a.length-1?'a2':null,K2)),...mir(B3).map(p=>q(p,null,K2)),
+    q([335,64],null,[2,340,122]),q([372,78],null,[2,372,122]),q([398,94],'a3',[2,400,122])];
+  const B=[q([30,158]),q([80,174]),q([110,178]),q([230,178],'b0',K1),
+    ...B2.map((p,i,a)=>q(p,i===a.length-1?'b1':null,K1)),...B3.map(p=>q(p,null,K1)),
+    q([200,236],null,[1,205,178]),q([238,222],null,[1,228,178]),q([258,206],'b2',[1,245,178]),
+    ...mir(A1).map(p=>q(p,null,K2)),q([375,188],null,[2,375,178]),q([400,188],'b3',[2,400,178])];
+  const place=(p,t)=>{let x=p.x,y=p.y;for(const op of p.ops){const k=op[0],u=t[k]||0;if(!u)continue;
+    const tx=op.length>1?op[1]:CK[k][0]+(x-CK[k][0])*SC,ty=op.length>1?op[2]:CK[k][1]+(y-CK[k][1])*SC;x=lerp(x,tx,u);y=lerp(y,ty,u);}return[x,y,p.z,p.m];};
+  const S=[{A:'a0',B:'b0',t1:0,t2:0}];const nx=o=>S.push({...S[S.length-1],...o});
+  nx({A:'a1'});nx({B:'b1'});nx({B:'b2'});nx({t1:1});nx({B:'b3'});nx({A:'a2'});nx({A:'a3'});nx({t2:1});nx({});
+  const build=(s0,s1,e)=>{const t={1:lerp(s0.t1,s1.t1,e),2:lerp(s0.t2,s1.t2,e)};
+    return{strands:[['A',A,1e9],['B',B,0]].map(([nm,arr,T])=>{const D=densef(arr.map(p=>place(p,t))),c=cum(D);
+      const Q=truncate(D,c,lerp(c[mark(D,s0[nm])],c[mark(D,s1[nm])],e));return{P:Q,T,work:s0[nm]!==s1[nm]?Q.length-1:null};})};};
+  const g=k=>e=>build(S[k-1],S[k],e);
+  return[
+    {type:'start',geom:()=>build(S[0],S[0],1),cap:'Así empieza: dos cordones de unos 60 cm unidos en la argolla, el verde arriba y el naranja abajo.'},
+    {type:'route',geom:g(1),cap:'Cruza el verde por encima del naranja y envuélvelo por detrás. Queda un lazo verde alrededor del naranja.'},
+    {type:'route',geom:g(2),cap:'Pasa el naranja por detrás del verde y tráelo de vuelta por delante.'},
+    {type:'route',geom:g(3),cap:'Mete la punta naranja por el lazo verde: entra por delante y sale por detrás, por debajo del lazo.'},
+    {type:'morph',dur:1.4,geom:g(4),props:[arrow('g',222,112,0),arrow('o',222,190,0)],cap:'Aprieta parejo jalando los dos cordones y sube el nudo contra la argolla. Primer nudo listo.'},
+    {type:'route',geom:g(5),cap:'El siguiente va al revés: cruza el naranja por encima del verde y envuélvelo por detrás.'},
+    {type:'route',geom:g(6),cap:'Pasa el verde por detrás del naranja y tráelo de vuelta por delante.'},
+    {type:'route',geom:g(7),cap:'Mete la punta verde por el lazo naranja: entra por delante y sale por detrás.'},
+    {type:'morph',dur:1.4,geom:g(8),props:[arrow('g2',356,110,0),arrow('o2',356,192,0)],cap:'Aprieta y júntalo contra el primero. Así se va formando la serpiente.'},
+    {type:'static',geom:g(9),cap:'Repite alternando el cordón que empieza hasta el largo que quieras. La guía lo remata con un nudo diamante.'}
+  ];})();
+
+/* ---------- Nudos en 3D (cuadros PNG de Knots3D.com) ----------
+   Cada paso es un rango de cuadros f:[desde, hasta]; seq 'g' usa el giro de 360°.
+   El encuadre se da como centro x y franja vertical [y0, y1] dentro del cuadro de 400×400. */
+const V3=(cx,y0,y1)=>{const h=y1-y0,w=h*4/3;return[cx-w/2,y0,w,h];};
+const I=(a,b,cap,o)=>({type:'img',f:[a,b],cap,...o});
+const GIRO=cap=>({type:'img',seq:'g',f:[1,24],cap});
+const pal3=[
+  {type:'start',f:[1,1],cap:'Así empieza: dobla la punta del hilo unos 15 cm para que quede el hilo doble.'},
+  I(1,6,'Pasa el hilo doble por el ojo del anzuelo.'),
+  I(6,14,'Con el hilo doble haz un nudo simple flojo, con el anzuelo colgando debajo.'),
+  I(14,22,'Pasa el anzuelo completo por el lazo que sobra en la punta.'),
+  I(22,34,'Moja con saliva y jala el hilo largo y la puntica a la vez. Primero el lazo sube hasta el ojo; después el nudo se cierra encima.',{dur:1.6}),
+  GIRO('Así queda apretado. Dale la vuelta para verlo por todos lados y corta la punta dejando 3 a 5 mm.')];
+const cir3=[
+  {type:'start',f:[1,1],cap:'Así empieza: dobla la punta del fluoro 5–6 cm para que quede el hilo doble.'},
+  I(1,10,'Con el hilo doble forma un ojo: dobla la punta hacia abajo y crúzala sobre el hilo.'),
+  I(10,14,'Da la vuelta con el lazo y mételo por el ojo. Es un nudo simple, pero con el hilo doble.'),
+  I(14,18,'Pásalo otra vez por el mismo ojo (doble). Si se corre, pásalo una tercera vez (triple).'),
+  I(18,21,'Saca el lazo por arriba y déjalo del tamaño que quieras, de 1 a 2 cm.'),
+  GIRO('Así queda, todavía flojo. Moja, mete un lapicero en el lazo y jala fuerte el hilo largo y la puntica a la vez. En "Dibujo" ves cómo se aprieta y se corta.')];
+const uni3=[
+  {type:'start',f:[6,6],cap:'Así empieza: el hilo llega al ojo del anzuelo.'},
+  I(6,21,'Pasa la punta por el ojo y súbela unos 15 cm, pegada al hilo largo.'),
+  I(21,31,'Dobla la punta hacia abajo para formar un lazo al lado de los dos hilos.'),
+  I(31,51,'Con la punta da 5–6 vueltas alrededor de los dos hilos, por dentro del lazo, subiendo desde el ojo.',{dur:1.4}),
+  GIRO('Así queda, todavía flojo. Moja, jala la punta para que las vueltas se junten y después jala el hilo largo para que el nudo baje hasta el ojo. Corta dejando 3–5 mm.')];
+const cli3=[
+  {type:'start',f:[6,6],cap:'Así empieza: el hilo llega al ojo del anzuelo (o a la argollita del destorcedor).'},
+  I(6,11,'Pasa la punta por el ojo y deja unos 15 cm.'),
+  I(11,24,'Da vueltas con la punta alrededor del hilo largo: 5–6 con nylon, 4 con fluoro 0,40.'),
+  I(24,32,'Devuélvete y mete la punta por la argollita que quedó junto al ojo.'),
+  I(32,37,'Luego pásala por la argolla grande que se acaba de formar.'),
+  GIRO('Así queda, todavía flojo. Moja y aprieta despacio jalando el hilo largo; después corta dejando 3–5 mm. En "Dibujo" ves cómo se aprieta.')];
+const dia3=[
+  {type:'start',f:[1,1],cap:'Así empieza: el cordón doblado por la mitad (la marca blanca). Con la mitad roja forma un lazo cruzado, como un pretzel, y deja la amarilla por encima.'},
+  I(1,8,'Baja la punta amarilla en diagonal por el pretzel rojo, cruzando una vez por encima y otra por debajo.'),
+  I(8,16,'Dale la vuelta por abajo con la amarilla y súbela otra vez, tejiendo igual: por encima, por debajo. Esa es la base plana del nudo.'),
+  I(16,27,'Ahora cada punta da la vuelta por fuera del nudo, la roja por arriba y la amarilla por abajo, hasta quedar apuntando al centro.'),
+  I(27,34,'Saca las dos puntas por el hueco del centro, de atrás hacia adelante.'),
+  I(34,43,'Levanta las dos puntas juntas: el nudo se cierra como una canasta y el lazo queda colgando abajo.'),
+  I(43,61,'Aprieta poco a poco: jala las puntas hacia arriba y el lazo hacia abajo, y ve recorriendo cada vuelta hasta que quede redondo y firme.',{dur:1.6}),
+  GIRO('Así queda el nudo diamante. Dale la vuelta para verlo por todos lados.')];
+
+const PAL_USE=['Para amarrar el anzuelo, con fluoro o con nylon. Es el más fácil y fuerte con el fluoro grueso. Para un bajo nuevo corta 55–60 cm de fluoro, porque el Palomar gasta más hilo.',['Buscar "nudo palomar pesca" en YouTube','https://www.youtube.com/results?search_query=nudo+palomar+pesca']];
+const CIR_USE=['Para el lazo en la punta del bajo, el que se mete en el gancho del destorcedor. Si el nudo se corre, pasa el lazo una tercera vez (triple).',['Video: lazo de cirujano','https://www.youtube.com/watch?v=1BARPzbAMTc']];
+const CLI_USE=['Para amarrar el nylon a la argollita del destorcedor, como alternativa al Palomar. Con nylon da 5–6 vueltas; con fluoro 0,40, solo 4.',['Video: clinch mejorado','https://www.youtube.com/watch?v=64ZmqnDRCyM']];
+const L3=[['#2fd3f2','El hilo (en 3D va todo de un color)']];
+/* tab: nudos con el mismo tab son versiones del mismo (botón 3D / Dibujo). La primera es la que abre. */
+const KNOTS=[
+ {id:'palomar',tab:'palomar',grp:'Pesca',ver:'3D',name:'Palomar',img:{dir:'nudo-palomar',n:34},view:V3(196,30,400),steps:pal3,legend:L3,use:PAL_USE[0],video:PAL_USE[1]},
+ {id:'palomar-dibujo',tab:'palomar',ver:'Dibujo',name:'Palomar',hw:'hook',legend:[['--lime','Hilo largo (va a la caña)'],['--tag','Hilo doble y punta: con lo que haces el nudo']],view:[40,45,330,225],steps:pal,use:PAL_USE[0],video:PAL_USE[1]},
+ {id:'cirujano',tab:'cirujano',grp:'Pesca',ver:'3D',name:'Lazo de cirujano',img:{dir:'nudo-de-doble-lazo',n:21},view:V3(196,32,330),steps:cir3,legend:L3,use:CIR_USE[0],video:CIR_USE[1]},
+ {id:'cirujano-dibujo',tab:'cirujano',ver:'Dibujo',name:'Lazo de cirujano',hw:null,legend:[['--lime','Hilo largo (el bajo)'],['--tag','Hilo doble y punta: con lo que haces el nudo']],view:[40,62,250,160],steps:cir,use:CIR_USE[0],video:CIR_USE[1]},
+ {id:'uni',tab:'uni',grp:'Pesca',ver:'3D',name:'Uni',img:{dir:'nudo-uni',n:51},view:V3(200,25,400),steps:uni3,legend:L3,
+  use:'Otra forma de amarrar el anzuelo o el destorcedor. Es fácil de hacer y aguanta bien con nylon. Da 5–6 vueltas.',
+  video:['Buscar "nudo uni pesca" en YouTube','https://www.youtube.com/results?search_query=nudo+uni+pesca']},
+ {id:'clinch',tab:'clinch',grp:'Pesca',ver:'3D',name:'Clinch mejorado',img:{dir:'nudo-clinch-mejorado',n:37},view:V3(200,55,400),steps:cli3,legend:L3,use:CLI_USE[0],video:CLI_USE[1]},
+ {id:'clinch-dibujo',tab:'clinch',ver:'Dibujo',name:'Clinch mejorado',hw:'swivel',view:[110,92,290,150],steps:cli,use:CLI_USE[0],video:CLI_USE[1]},
+ {id:'serpiente',tab:'serpiente',grp:'Paracord',name:'Nudo serpiente',hw:'ring',view:[6,56,398,190],steps:sna,legend:[['--lime','Cordón verde'],['--tag','Cordón naranja']],
+  use:'Para llaveros y manijas de paracord. Cada nudo empieza con el cordón contrario al anterior; eso es lo que hace el dibujo de serpiente.',
+  video:['Guía de referencia (useknots.com)','https://useknots.com/paracord-knots/paracord-key-fobs/snake-knot/']},
+ {id:'diamante',tab:'diamante',grp:'Paracord',ver:'3D',name:'Nudo diamante',img:{dir:'nudo-diamante',n:61},view:V3(178,0,400),steps:dia3,
+  legend:[['#9b0d0d','Una mitad del cordón'],['#f5a623','La otra mitad'],['#d9d9d9','Marca blanca: la mitad del cordón (queda abajo, en el lazo)']],
+  use:'Para rematar llaveros y manijas de paracord, por ejemplo después del nudo serpiente. Es un nudo redondo: en el giro de 360° se ve cómo queda por todos lados.',
+  video:['Buscar "nudo diamante paracord" en YouTube','https://www.youtube.com/results?search_query=nudo+diamante+paracord']}
+];
+const IMG_FPS=7;
+for(const K of KNOTS)for(const s of K.steps){s.props=s.props||[];
+  if(s.f){s.raw=true;if(!s.dur)s.dur=Math.max(0.7,(s.f[1]-s.f[0])/(IMG_FPS*DUR));}}
+/* Carga los cuadros de un nudo 3D la primera vez que se abre. */
+function loadImgs(K){if(!K.img||K.imgs)return;K.imgs={a:[],g:[]};
+  for(const [s,dir,n] of [['a','amarre',K.img.n],['g','giro-360',24]])for(let i=1;i<=n;i++){
+    const im=new Image();im.decoding='async';im.src=`${K.img.dir}/fotogramas/${dir}/${String(i).padStart(3,'0')}.png`;K.imgs[s][i]=im;}}
+
+/* ---------- drawing ---------- */
+const cv=document.getElementById('cv'),fig=document.getElementById('fig'),ctx=cv.getContext('2d');
+let dpr=1,sc=1,ox=0,oy=0,VIEW=[0,0,VW,VH];
+function size(){dpr=Math.min(3,window.devicePixelRatio||1);const w=fig.clientWidth,h=fig.clientHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  const [vx,vy,vw,vh]=VIEW;sc=Math.min(w/vw,h/vh);ox=(w-vw*sc)/2-vx*sc;oy=(h-vh*sc)/2-vy*sc;}
+const ro=new ResizeObserver(size);ro.observe(fig);size();
+const STEEL='#d5dde0',STEELD='#5d7378',LIME='#c6f03a',TAG='#ff8a1f';
+function strokeSteel(fn,w){ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=STEELD;ctx.lineWidth=w+2;ctx.beginPath();fn();ctx.stroke();ctx.strokeStyle=STEEL;ctx.lineWidth=w;ctx.beginPath();fn();ctx.stroke();}
+function hw(kind,front){
+  if(kind==='hook'){const [ex,ey]=E;
+    if(!front){strokeSteel(()=>{ctx.moveTo(ex,ey+9);ctx.lineTo(ex,ey+87);ctx.arc(ex-22,ey+87,22,0,Math.PI,false);ctx.lineTo(ex-44,ey+60);},4.2);
+      strokeSteel(()=>{ctx.moveTo(ex-44,ey+60);ctx.lineTo(ex-37,ey+71);},3);
+      strokeSteel(()=>ctx.ellipse(ex,ey,6,10,0,-Math.PI/2,Math.PI/2),3.2);}
+    else strokeSteel(()=>ctx.ellipse(ex,ey,6,10,0,Math.PI/2,Math.PI*1.5),3.2);
+  }else if(kind==='ring'){if(!front)strokeSteel(()=>ctx.ellipse(24,150,9,17,0,0,Math.PI*2),3.6);
+  }else if(kind==='swivel'){
+    if(!front){strokeSteel(()=>{ctx.moveTo(304,150);ctx.lineTo(320,150);},3);
+      ctx.fillStyle=STEEL;ctx.strokeStyle=STEELD;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(318,141,30,18,8);ctx.fill();ctx.stroke();
+      strokeSteel(()=>{ctx.moveTo(348,150);ctx.lineTo(356,150);},3);
+      strokeSteel(()=>ctx.ellipse(380,150,20,8,0,0,Math.PI*2),2.6);
+      strokeSteel(()=>ctx.ellipse(300,150,4.5,11,0,-Math.PI/2,Math.PI/2),3);}
+    else strokeSteel(()=>ctx.ellipse(300,150,4.5,11,0,Math.PI/2,Math.PI*1.5),3);
+  }
+}
+function prop(p,a){if(a<=0.01)return;ctx.globalAlpha=a;
+  if(p.type==='arrow'){const L=34,x2=p.x+Math.cos(p.ang)*L,y2=p.y+Math.sin(p.ang)*L;ctx.strokeStyle='#fff';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(x2,y2);
+    for(const s of[-1,1]){const b=p.ang+Math.PI+s*0.5;ctx.moveTo(x2,y2);ctx.lineTo(x2+Math.cos(b)*10,y2+Math.sin(b)*10);}ctx.stroke();}
+  else if(p.type==='pencap'){ctx.fillStyle='#2f6fd6';ctx.strokeStyle='#e9eef0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#e9eef0';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;}
+function runsOf(P,from,to,T){
+  const R={'-1':[],'0':[],'1':[]};let cur=null;
+  for(let i=from;i<=to;i++){
+    const z=P[i].z,lay=z>0.5?1:z<-0.5?-1:0,col=i>=T?1:0;
+    if(!cur||cur.lay!==lay||cur.col!==col){cur={lay,col,P,ix:i>from?[i-1]:[]};R[lay].push(cur);}
+    cur.ix.push(i);
+  }return R;}
+function drawRuns(runs,water,dy=0){
+  const path=r=>{const P=r.P;ctx.beginPath();r.ix.forEach((i,k)=>k?ctx.lineTo(P[i].x,P[i].y+dy):ctx.moveTo(P[i].x,P[i].y+dy));};
+  ctx.lineJoin='round';ctx.lineCap='butt';ctx.strokeStyle=water;ctx.lineWidth=LW+3.6;
+  for(const r of runs){path(r);ctx.stroke();}
+  ctx.lineCap='round';ctx.lineWidth=LW;
+  for(const r of runs){ctx.strokeStyle=r.col?TAG:LIME;path(r);ctx.stroke();}
+  ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=1.4;
+  for(const r of runs){path(r);ctx.stroke();}
+}
+const st={k:0,tau:0,mode:'none',target:0,hold:0,speed:1,loop:false};
+const KN=()=>KNOTS[st.k],NS=()=>KN().steps.length-1;
+function cur(){const n=NS();let k=st.tau<=1e-6?0:Math.ceil(st.tau-1e-6);if(k>n)k=n;return{k,e:k?clamp(st.tau-(k-1)):1};}
+/* 3D: el paso es un rango de cuadros; si el cuadro aún no carga, muestra el último que sí. */
+function drawImg(K,S,e){
+  const L=K.imgs[S.seq||'a'],[a,b]=S.f;let i=Math.round(lerp(a,b,e));
+  const ok=im=>im&&im.complete&&im.naturalWidth;
+  while(i>1&&!ok(L[i]))i--;
+  if(ok(L[i])){ctx.imageSmoothingQuality='high';ctx.drawImage(L[i],0,0,400,400);}
+  else{ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='600 16px Barlow,sans-serif';ctx.textAlign='center';ctx.fillText('Cargando…',200,200);}
+}
+function draw(){
+  const K=KN(),{k,e}=cur(),S=K.steps[k];
+  const W=cv.width,H=cv.height,water=getComputedStyle(fig).backgroundColor||'#0f4a50';
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=water;ctx.fillRect(0,0,W,H);
+  ctx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
+  if(K.img){drawImg(K,S,k?e:1);return;}
+  const G=S.geom(k?(S.raw?e:ease(e)):1),SS=G.strands||[G];
+  const prev=k?K.steps[k-1].props:[],now=S.props,ids=new Set(now.map(p=>p.id)),pids=new Set(prev.map(p=>p.id));
+  const props=[...now.map(p=>[p,pids.has(p.id)?1:ease(e)]),...prev.filter(p=>!ids.has(p.id)).map(p=>[p,1-ease(e)])];
+  hw(K.hw,false);
+  const L={'-1':[],'0':[],'1':[]},extra=[];
+  for(const g of SS){const P=g.P;let end=P.length-1;
+    if(g.cutLen!=null){const c=cum(P),tot=c[c.length-1];let ci=P.length-1;while(ci>0&&tot-c[ci]<g.cutLen)ci--;
+      if(g.cutE<0.45)extra.push({tick:ci,a:Math.min(1,g.cutE/0.2),P});else{end=ci;extra.push({rem:ci,a:1-(g.cutE-0.45)/0.55,dy:(g.cutE-0.45)*70,P,T:g.T});}}
+    const R=runsOf(P,0,end,g.T);for(const l in L)L[l].push(...R[l]);}
+  drawRuns(L['-1'],water);drawRuns(L['0'],water);hw(K.hw,true);drawRuns(L['1'],water);
+  for(const x of extra){const P=x.P;
+    if(x.rem!=null&&x.a>0){ctx.globalAlpha=x.a;const RR=runsOf(P,x.rem,P.length-1,x.T);drawRuns([...RR['-1'],...RR['0'],...RR['1']],water,x.dy);ctx.globalAlpha=1;}
+    if(x.tick!=null){const i=x.tick,j=Math.min(P.length-1,i+2),dx=P[j].x-P[i].x,dy=P[j].y-P[i].y,h=Math.hypot(dx,dy)||1,nx=-dy/h*11,ny=dx/h*11;
+      ctx.globalAlpha=x.a;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(P[i].x-nx,P[i].y-ny);ctx.lineTo(P[i].x+nx,P[i].y+ny);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}}
+  if(S.type==='route')for(const g of SS)if(g.work!=null&&g.P[g.work]){const w=g.P[g.work];ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(w.x,w.y,11,0,Math.PI*2);ctx.stroke();}
+  for(const [p,a] of props)prop(p,a);
+}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+const SPEEDS=[[0.25,'0,25×'],[0.5,'0,5×'],[1,'1×'],[1.5,'1,5×'],[2,'2×']];
+/* Pestañas: una por nudo (tab), agrupadas en Pesca y Paracord. Abre la primera versión de cada una. */
+const TABS=[];for(const [i,K] of KNOTS.entries()){if(!TABS.some(t=>t.tab===K.tab))TABS.push({tab:K.tab,grp:K.grp,name:K.name,k:i});}
+$('tabs').innerHTML=[...new Set(TABS.map(t=>t.grp))].map(g=>`<div class="grp" role="tablist" aria-label="Nudos de ${g.toLowerCase()}"><span>${g}</span>${
+  TABS.filter(t=>t.grp===g).map(t=>`<button role="tab" id="tab-${t.tab}" data-k="${t.k}">${t.name}</button>`).join('')}</div>`).join('');
+$('speed').innerHTML=SPEEDS.map(([v,l])=>`<button data-s="${v}">${l}</button>`).join('');
+function renderKnot(){const K=KN(),n=NS();
+  $('steps').innerHTML=K.steps.map((s,i)=>i?`<li><button data-i="${i}"><b>${i}</b><span>${s.cap}</span></button></li>`:'').join('');
+  $('use').innerHTML=`${K.use} <a href="${K.video[1]}" target="_blank" rel="noopener">${K.video[0]}</a>`;
+  $('ticks').innerHTML=K.steps.map((s,i)=>`<span style="left:${i/n*100}%">${i?i:'Inicio'}</span>`).join('');
+  $('scrub').max=n;
+  const vers=KNOTS.map((x,i)=>[x,i]).filter(([x])=>x.tab===K.tab);
+  $('ver').hidden=vers.length<2;
+  $('ver').innerHTML='Ver en:'+vers.map(([x,i])=>`<button data-k="${i}" aria-pressed="${x===K}">${x.ver}</button>`).join('');
+  $('legend').innerHTML=(K.legend||[['--lime','Hilo largo (va a la caña)'],['--tag','La punta (con la que haces el nudo)']]).map(([c,t])=>`<span><i style="background:${c.startsWith('--')?`var(${c})`:c}"></i>${t}</span>`).join('')
+    +(K.img?'<span>Animación 3D © <a href="https://knots3d.com" target="_blank" rel="noopener">Knots3D.com</a></span>':'<span>El círculo blanco marca la parte que se está moviendo</span>');}
+let lastK=-1,lastMode='';
+function ui(){
+  const K=KN(),n=NS(),{k}=cur();
+  $('scrub').value=st.tau;
+  if(k===lastK&&st.mode===lastMode)return;lastK=k;lastMode=st.mode;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.id==='tab-'+K.tab));
+  document.querySelectorAll('#speed button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===st.speed));
+  document.querySelectorAll('#steps button').forEach(b=>{if(+b.dataset.i===k)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  $('stepno').textContent=k?`Paso ${k} de ${n}`:'Inicio';
+  $('captxt').textContent=K.steps[k].cap;
+  $('play').textContent=st.mode==='auto'?'❚❚ Pausa':'▶ Reproducir';
+  cv.setAttribute('aria-label',`Animación del nudo ${K.name}: ${K.steps[k].cap}`);
+}
+const refresh=()=>{lastK=-1;ui();};
+function goStep(k){const n=NS();k=Math.max(0,Math.min(n,k));if(k===0){st.tau=0;st.mode='none';}else{st.tau=k-1;st.target=k;st.mode='single';}refresh();}
+function setKnot(i){st.k=i;st.tau=0;st.mode='none';loadImgs(KNOTS[i]);renderKnot();VIEW=KNOTS[i].view||[0,0,VW,VH];size();refresh();try{localStorage.setItem('nudo-id',KNOTS[i].id)}catch(e){}
+  if(location.hash!=='#'+KNOTS[i].id)history.replaceState(null,'','#'+KNOTS[i].id);}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKnot(+b.dataset.k);});
+$('ver').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKnot(+b.dataset.k);});
+$('speed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.speed=+b.dataset.s;refresh();try{localStorage.setItem('nudo-s',st.speed)}catch(e){}});
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goStep(+b.dataset.i);});
+$('scrub').addEventListener('input',e=>{st.mode='none';st.tau=+e.target.value;ui();});
+$('play').addEventListener('click',()=>{if(st.mode==='auto'){st.mode='none';}else{if(st.tau>=NS()-1e-6)st.tau=0;st.mode='auto';st.hold=Number.isInteger(st.tau)?HOLD*0.5:0;}refresh();});
+$('next').addEventListener('click',()=>goStep(Math.floor(st.tau+1e-6)+1));
+$('prev').addEventListener('click',()=>goStep(cur().k-1));
+$('again').addEventListener('click',()=>goStep(Math.max(1,cur().k)));
+$('loop').addEventListener('change',e=>{st.loop=e.target.checked;});
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;
+  if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click();else if(e.key===' '){e.preventDefault();$('play').click();}});
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;const n=NS(),ks=Math.min(n,Math.floor(st.tau+1e-6)+1),v=dt*st.speed/(DUR*(KN().steps[ks].dur||1));
+  if(st.mode==='single'){st.tau=Math.min(st.target,st.tau+v);if(st.tau>=st.target)st.mode='none';ui();}
+  else if(st.mode==='auto'){
+    if(st.hold>0)st.hold-=dt*st.speed;
+    else{const nb=Math.floor(st.tau+1e-6)+1;st.tau+=v;
+      if(st.tau>=nb-1e-6){st.tau=Math.min(nb,n);st.hold=HOLD;
+        if(st.tau>=n){if(st.loop){st.tau=0;st.hold=HOLD*0.6;}else st.mode='none';}}}
+    ui();}
+  draw();requestAnimationFrame(frame);}
+let k0=0;const hk=KNOTS.findIndex(k=>'#'+k.id===location.hash);
+try{const s=+localStorage.getItem('nudo-s');if(SPEEDS.some(([v])=>v===s))st.speed=s;const kk=KNOTS.findIndex(k=>k.id===localStorage.getItem('nudo-id'));if(kk>=0)k0=kk;}catch(e){}
+if(hk>=0)k0=hk;
+window.addEventListener('hashchange',()=>{const i=KNOTS.findIndex(k=>'#'+k.id===location.hash);if(i>=0&&i!==st.k)setKnot(i);});
+setKnot(k0);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
+window.__nudos={st,KNOTS};
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
