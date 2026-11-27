@@ -289,6 +289,22 @@ const cli3=[
   I(24,32,'Devuélvete y mete la punta por la argollita que quedó junto al ojo.'),
   I(32,37,'Luego pásala por la argolla grande que se acaba de formar.'),
   GIRO('Así queda, todavía flojo. Moja y aprieta despacio jalando el hilo largo; después corta dejando 3–5 mm.')];
+/* Serpiente en 3D: cuadros propios, hechos con .claude/escenas/serpiente.py y .claude/render3d/. */
+const sna3=[
+  {type:'start',f:[1,1],cap:'Así empieza: dos cordones unidos arriba, formando la argolla del llavero. El verde a la izquierda y el naranja a la derecha.'},
+  I(1,11,'Cruza el verde por encima del naranja y envuélvelo: queda un lazo verde alrededor del naranja.'),
+  I(11,17,'Pasa la punta naranja por debajo del verde.'),
+  I(17,24,'Métela por el lazo verde desde arriba: entra por delante y sale por detrás.'),
+  I(24,34,'Aprieta parejo jalando las dos puntas hacia abajo. El nudo sube y tapa la unión.',{dur:1.3}),
+  I(34,44,'El siguiente va al revés: ahora el naranja envuelve al verde.'),
+  I(44,50,'Pasa la punta verde por debajo del naranja.'),
+  I(50,57,'Métela por el lazo naranja desde arriba.'),
+  I(57,67,'Aprieta y júntalo contra el primero.',{dur:1.3}),
+  I(67,80,'Tercer nudo: otra vez envuelve el verde. Aprieta.'),
+  I(80,93,'Cuarto: envuelve el naranja. Aprieta.'),
+  I(93,106,'Sigue alternando el cordón que envuelve…'),
+  I(106,119,'…hasta el largo que quieras. Cada nudo apretado se ve como una franja verde y naranja.'),
+  GIRO('Así queda el llavero. Dale la vuelta para verlo por todos lados. Remátalo con un nudo diamante.')];
 const pes3=[
   {type:'start',f:[8,8],cap:'Así empieza: las dos puntas que vas a unir, una contra la otra.'},
   I(8,12,'Ponlas una al lado de la otra, en sentido contrario, que se traslapen un buen pedazo.'),
@@ -350,7 +366,10 @@ const KNOTS=[
  {id:'carrete',tab:'carrete',grp:'Pesca',ver:'3D',name:'Nudo de carrete',img:{dir:'nudo-carrete',n:39},view:V3(200,0,390),steps:car3,legend:L3,
   use:'Para amarrar la línea al tambor del carrete antes de embobinar.',
   video:['Buscar "nudo de carrete" en YouTube','https://www.youtube.com/results?search_query=nudo+de+carrete+pesca']},
- {id:'serpiente',tab:'serpiente',grp:'Paracord',name:'Nudo serpiente',hw:'ring',view:[6,56,398,190],steps:sna,legend:[['--lime','Cordón verde'],['--tag','Cordón naranja']],
+ {id:'serpiente',tab:'serpiente',grp:'Paracord',ver:'3D',own:true,name:'Nudo serpiente',img:{dir:'nudo-serpiente',n:119},view:V3(200,20,330),steps:sna3,legend:[['#b5e23a','Cordón verde'],['#ff8a1f','Cordón naranja']],
+  use:'Para llaveros y manijas de paracord. Cada nudo empieza con el cordón contrario al anterior; eso es lo que hace el dibujo de serpiente.',
+  video:['Guía de referencia (useknots.com)','https://useknots.com/paracord-knots/paracord-key-fobs/snake-knot/']},
+ {id:'serpiente-dibujo',tab:'serpiente',ver:'Dibujo',name:'Nudo serpiente',hw:'ring',view:[6,56,398,190],steps:sna,legend:[['--lime','Cordón verde'],['--tag','Cordón naranja']],
   use:'Para llaveros y manijas de paracord. Cada nudo empieza con el cordón contrario al anterior; eso es lo que hace el dibujo de serpiente.',
   video:['Guía de referencia (useknots.com)','https://useknots.com/paracord-knots/paracord-key-fobs/snake-knot/']},
  {id:'corredizo',tab:'corredizo',grp:'Paracord',name:'Corredizo de pulsera',hw:null,view:[40,18,320,240],steps:cor,legend:[['--tag','Las dos puntas de la pulsera'],['--lime','Cordón aparte para el corredizo']],
@@ -675,7 +694,7 @@ function renderKnot(){const K=KN(),n=NS();
   $('ver').hidden=vers.length<2;
   $('ver').innerHTML='Ver en:'+vers.map(([x,i])=>`<button data-k="${i}" aria-pressed="${x===K}">${x.ver}</button>`).join('');
   $('legend').innerHTML=(K.legend||[['--lime','Hilo largo (va a la caña)'],['--tag','La punta (con la que haces el nudo)']]).map(([c,t])=>`<span><i style="background:${c.startsWith('--')?`var(${c})`:c}"></i>${t}</span>`).join('')
-    +(K.img?'<span>Animación 3D © <a href="https://knots3d.com" target="_blank" rel="noopener">Knots3D.com</a></span>':'<span>El círculo blanco marca la parte que se está moviendo</span>');}
+    +(K.own?'<span>Animación 3D hecha para esta guía</span>':K.img?'<span>Animación 3D © <a href="https://knots3d.com" target="_blank" rel="noopener">Knots3D.com</a></span>':'<span>El círculo blanco marca la parte que se está moviendo</span>');}
 let lastK=-1,lastMode='';
 function ui(){
   const K=KN(),n=NS(),{k}=cur();

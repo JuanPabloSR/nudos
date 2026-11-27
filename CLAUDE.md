@@ -13,7 +13,7 @@ Las pestañas van en dos grupos.
 - **Nudo de carrete**: la línea al tambor del carrete (el clásico de Knots3D: nudo simple alrededor del hilo más un tope). Solo en 3D.
 
 **Paracord**
-- **Nudo serpiente**: paracord de dos cordones para llaveros. Solo en dibujo. Referencia: https://useknots.com/paracord-knots/paracord-key-fobs/snake-knot/
+- **Nudo serpiente**: paracord de dos cordones para llaveros. En 3D propio (abre primero) y en dibujo. Referencia: https://useknots.com/paracord-knots/paracord-key-fobs/snake-knot/
 - **Nudo diamante**: el remate del llavero, con lazo. Solo en 3D.
 - **Corredizo de pulsera**: un cordón aparte (verde) teje 5 medios nudos alternados sobre las dos puntas de la pulsera (naranja). Solo en dibujo. Video: https://www.youtube.com/watch?v=FbJFPGKFE-U
 
@@ -69,6 +69,7 @@ Cada paso tiene `geom(e)`, donde `e` va de 0 a 1 y la pantalla muestra el estado
 - Los cuadros se cargan la primera vez que se abre el nudo (`loadImgs`).
 - Cirujano, Uni y Clinch en 3D terminan con el nudo flojo. El apretar va en el texto del giro, y en "Dibujo" se ve animado.
 - Para ver los cuadros sin la página: `python .claude/cuadros.py nudo-carrete` arma la hoja de contacto, y `python .claude/zoomcuadros.py` amplía una zona de cuadros escogidos.
+- **3D propio** (para los que Knots3D no tiene): la geometría se escribe en Python en `.claude/escenas/<nudo>.py` (mismo modelo que los dibujos: puntos de control, `route` por marcadores y apretado por etapas, ahora con `z` real) y sale un JSON de escena. `python .claude/render3d/render.py escena.json nudo-x/fotogramas` lo pinta con Three.js en Chrome headless (Three.js solo vive en `.claude/render3d/`; la página no lo carga). Esos nudos llevan `own:true`, que cambia el crédito a "Animación 3D hecha para esta guía". La serpiente se armó sobre las fotos paso a paso de useknots.com.
 - Para agregar otro nudo de Knots3D: `python .claude/k3d.py <slug> <carpeta>` (por ejemplo `double-fishermans-knot nudo-pescador-doble`). Baja la hoja de sprites y saca los cuadros en el orden de la animación, pegados en `(200 − regX, 200 − regY)`. Su página exige cabeceras de navegador; el script ya las manda.
 
 ### Interfaz

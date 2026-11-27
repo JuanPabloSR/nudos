@@ -2,3 +2,5 @@
 Thumbs.db
 desktop.ini
 .claude/capturas/
+.claude/escenas/*.json
+.claude/render3d/prueba-png/

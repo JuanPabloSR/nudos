@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es-CO">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuadros de cordón 3D</title>
+<style>
+  :root {color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#102627;color:#edf1ed}
+  body {max-width:42rem;margin:2rem auto;padding:0 1rem}
+  #salida {display:block;max-width:100%;height:auto;margin:1rem 0;background:#124b4e}
+  input[type=range] {width:min(22rem,85vw);vertical-align:middle}
+  output {display:block}
+</style>
+<h1>Cuadros de cordón 3D</h1>
+<label id="archivo">Escena JSON <input type="file" id="escena" accept=".json,application/json"></label>
+<canvas id="salida" width="400" height="400"></canvas>
+<label id="control" hidden>Cuadro <input id="paso" type="range" min="0" value="0"></label>
+<output id="estado" aria-live="polite">Escoge una escena para revisar el amarre y el giro.</output>
+<pre id="png" hidden></pre>
+<script type="module">
+import {preparar} from './cordon.js';
+
+const $ = id => document.getElementById(id);
+const lote = new URLSearchParams(location.search).has('lote');
+let motor, escena;
+function entero(n,min) { return Number.isSafeInteger(n) && n >= min; }
+function validar(d) {
+  if (!d || !entero(d.size,1) || !Array.isArray(d.frames) || !d.frames.length)
+    throw Error('La escena necesita size entero positivo y frames con al menos un cuadro.');
+  function material(r,t,donde) {
+    if (!Number.isFinite(r) || r <= 0 || !['braid','smooth'].includes(t))
+      throw Error(donde + ' requiere un radio positivo y textura braid o smooth.');
+  }
+  material(d.radius,d.texture,'La escena');
+  if (!d.spin || !entero(d.spin.n,0) || !entero(d.spin.frame,-1) || d.spin.frame >= d.frames.length)
+    throw Error('Revisa spin.n y spin.frame. El primer índice es 0 y -1 indica el último cuadro.');
+  d.frames.forEach((f,i) => {
+    if (!Array.isArray(f?.strands)) throw Error('Falta strands en el cuadro '+(i+1));
+    f.strands.forEach((h,j) => {
+      const donde = 'Cuadro '+(i+1)+', cordón '+(j+1);
+      if (!h || !/^#[0-9a-f]{6}$/i.test(h.color) || !Array.isArray(h.pts))
+        throw Error(donde+' requiere un color #RRGGBB y una lista pts.');
+      material(h.radius ?? d.radius,h.texture ?? d.texture,donde);
+      if (!h.pts.every(p => Array.isArray(p) && p.length===3 && p.every(Number.isFinite)))
+        throw Error(donde+' contiene un punto inválido.');
+    });
+  });
+}
+function abrir(d) {
+  validar(d);
+  motor?.liberar();
+  motor = preparar(d,$('salida'));
+  escena = d;
+  $('paso').max = d.frames.length+d.spin.n-1;
+  $('paso').value = 0;
+}
+function pintar(i) {
+  const giro = i >= escena.frames.length;
+  const k = giro ? i-escena.frames.length : i;
+  const indice = giro ? (escena.spin.frame < 0 ? escena.frames.length-1 : escena.spin.frame) : k;
+  motor.pintar(indice,giro ? 2*Math.PI*k/escena.spin.n : 0);
+  const serie = giro ? 'giro-360' : 'amarre';
+  $('estado').textContent = serie+' · '+(k+1)+' de '+(giro ? escena.spin.n : escena.frames.length);
+  return serie+'/'+(k+1);
+}
+async function enviar(ruta,body) {
+  const r = await fetch(ruta,{method:'POST',body});
+  if (!r.ok) throw Error(await r.text());
+}
+
+if (lote) {
+  $('archivo').hidden = true;
+  try {
+    const r = await fetch('escena.json');
+    if (!r.ok) throw Error('No se pudo leer la escena.');
+    abrir(await r.json());
+    for (let i=0; i < escena.frames.length+escena.spin.n; i++) {
+      const ruta = pintar(i);
+      $('png').textContent = $('salida').toDataURL('image/png');
+      await enviar('cuadro/'+ruta,$('png').textContent);
+    }
+    await enviar('fin','');
+    $('estado').textContent = 'Cuadros listos.';
+  } catch (e) {
+    $('estado').textContent = e.message;
+    await enviar('error',String(e.stack || e));
+  }
+} else {
+  $('escena').onchange = async () => {
+    try {
+      abrir(JSON.parse(await $('escena').files[0].text()));
+      $('control').hidden = false;
+      pintar(0);
+    } catch (e) { $('control').hidden = true; $('estado').textContent = e.message; }
+  };
+  $('paso').oninput = () => pintar(Number($('paso').value));
+}
+</script>
+</html>
